@@ -223,7 +223,7 @@ Card fraud, invoice fraud and bad claims are large and well documented; sources 
 
 ## Repository layout
 
-- `src/doubtpilot/` agent loop, `scan/` (scanner split into patterns, text, email, data files, dispatch), `reconcile`, detectors, policy, scanner, ledger, monitor, audit, kill switch, evidence cards, links, replay, demo, plus `approvals`, `recovery`, `supervisor`, `budget`, `digest`, `sources`, `llm`, `llm_http`, `advisor`, `imap_source`. CI: `.github/workflows/ci.yml`.
+- `src/doubtpilot/` agent loop, `scan/` (scanner split into patterns, text, email, data files, dispatch), `reconcile`, detectors, policy, scanner, ledger, monitor, audit, kill switch, evidence cards, links, replay, demo, plus `approvals`, `recovery`, `supervisor`, `budget`, `digest`, `sources`, `llm`, `llm_http`, `advisor`, `imap_source`. CI: `docs/ci.yml.example` (copy it to `.github/workflows/ci.yml` to switch on GitHub Actions).
 - `tests/` unit and runtime tests, `tests/trap_pack/` (results, run-1 trace), `tests/benchmark/`.
 - `traces/sample/` a committed real run of the demo inbox (it includes its demo audit key, so `replay` can verify it): audit log, digest, dashboard snapshot, evidence cards.
 - `site/index.html` the one-file landing page. `docs/BRAND.md` and `docs/brand/` the logo set, colours, type and voice.
