@@ -14,7 +14,7 @@ An unattended agent for money paperwork. It watches an inbox for card alerts, in
 
 ## Run it (about 2 minutes, no keys, no network, standard library only)
 
-Needs Python 3.10+. Repository: https://github.com/dannytungadi5/doubtpilot. Live page: https://doubtpilot.pages.dev/
+Needs Python 3.10+. Repository: https://github.com/dannytungadi5/doubtpilot. Live page: https://doubtpilot.pages.dev/. Demo video (2:38): https://youtu.be/k4bq1kUVtWE
 
 One command to install straight from GitHub, then try it:
 
@@ -72,7 +72,7 @@ Point it at your own files (folder watch, no mailbox account needed):
 python -m doubtpilot run --mock --loop --supervise --inbox ~/Documents/money-inbox
 ```
 
-Tests: `PYTHONPATH=src python -m unittest discover -s tests -v` (77 tests; 4 more run when `TRAP_PACK_DIR` points to the official pack). A fresh run costs $0: the LLM layer is off by default.
+Tests: `PYTHONPATH=src python -m unittest discover -s tests -v` (97 tests; 4 more run when `TRAP_PACK_DIR` points to the official pack). A fresh run costs $0: the LLM layer is off by default.
 
 ## What it does
 
