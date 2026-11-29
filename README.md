@@ -19,26 +19,32 @@ Needs Python 3.10+. Repository: https://github.com/dannytungadi5/doubtpilot. Liv
 One command to install straight from GitHub, then try it:
 
 ```bash
-pip install git+https://github.com/dannytungadi5/doubtpilot.git && python -m doubtpilot seed && python -m doubtpilot run --mock
+git clone https://github.com/dannytungadi5/doubtpilot.git && cd doubtpilot && python3 -m venv .venv && . .venv/bin/activate && pip install -e . && python3 -m doubtpilot seed && python3 -m doubtpilot run --mock
 ```
 
-Or from a clone, step by step:
+(`python3 -m venv` is used because many systems have no plain `python` and block system-wide `pip install`. Needs Python 3.10+.) Or without cloning:
+
+```bash
+python3 -m venv dp && . dp/bin/activate && pip install git+https://github.com/dannytungadi5/doubtpilot.git && python3 -m doubtpilot seed && python3 -m doubtpilot run --mock
+```
+
+Step by step from a clone:
 
 ```bash
 git clone https://github.com/dannytungadi5/doubtpilot.git && cd doubtpilot
-python -m venv .venv && source .venv/bin/activate
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e .                      # installs nothing but this package
-python -m doubtpilot seed            # builds a demo inbox: clean and hostile documents
-python -m doubtpilot run --mock      # one full pass, trigger to digest
+python3 -m doubtpilot seed            # builds a demo inbox: clean and hostile documents
+python3 -m doubtpilot run --mock      # one full pass, trigger to digest
 cat traces/latest/digest.md           # the result
 open traces/latest/dashboard.html     # live monitoring view (auto-refreshes while running)
-python -m doubtpilot replay          # verify the audit chain and replay every decision
+python3 -m doubtpilot replay          # verify the audit chain and replay every decision
 ```
 
 The unattended demo (documents arrive over time, kill switch fires mid-run, the agent resumes, nothing is processed twice):
 
 ```bash
-./demo.sh        # or: PYTHONPATH=src python -m doubtpilot demo
+./demo.sh        # or: PYTHONPATH=src python3 -m doubtpilot demo
 ```
 
 The resilience demo (a supervised agent survives a crash, a flaky step and a poisoned file; a human answers one held item; a budget cap pauses a second run):
@@ -69,10 +75,10 @@ The read-only IMAP demo against a local fake mailbox that prints every command i
 Point it at your own files (folder watch, no mailbox account needed):
 
 ```bash
-python -m doubtpilot run --mock --loop --supervise --inbox ~/Documents/money-inbox
+python3 -m doubtpilot run --mock --loop --supervise --inbox ~/Documents/money-inbox
 ```
 
-Tests: `PYTHONPATH=src python -m unittest discover -s tests -v` (97 tests; 4 more run when `TRAP_PACK_DIR` points to the official pack). A fresh run costs $0: the LLM layer is off by default.
+Tests: `PYTHONPATH=src python3 -m unittest discover -s tests -v` (97 tests; 4 more run when `TRAP_PACK_DIR` points to the official pack). A fresh run costs $0: the LLM layer is off by default.
 
 ## What it does
 
@@ -93,9 +99,9 @@ One loop: **trigger -> see -> classify -> decide -> act -> report**.
 Risky items wait; everything else keeps flowing. The agent never blocks on a person.
 
 ```bash
-python -m doubtpilot approvals                 # what is waiting, and why
-python -m doubtpilot approve 12-card-micro --note "checked with the bank"
-python -m doubtpilot reject  06-spoofed-spike
+python3 -m doubtpilot approvals                 # what is waiting, and why
+python3 -m doubtpilot approve 12-card-micro --note "checked with the bank"
+python3 -m doubtpilot reject  06-spoofed-spike
 ```
 
 The agent applies the answer on its next pass, updates the ledger, and writes a `human_decision` line to the audit chain. **Silence is a no:** an item with no answer after `APPROVAL_TIMEOUT_S` (default 24 h) is rejected and logged as `approval_timeout`. Approve and reject only change how the item is recorded. DoubtPilot still has no tool that can move money.
@@ -105,7 +111,7 @@ The agent applies the answer on its next pass, updates the ledger, and writes a 
 - **Retry with backoff** for any step that raises (`MAX_RETRIES`, default 2). Every retry is in the audit chain.
 - **Quarantine.** A document that still fails is recorded as `quarantined`, gets a card saying so, and the run continues. It is not retried forever.
 - **Supervisor.** `run --loop --supervise` restarts the agent if the process dies or its heartbeat goes silent, with exponential backoff and a restart limit. It stops when the agent ends on purpose (kill switch, budget pause).
-- **Heartbeat and health.** The agent writes `traces/latest/heartbeat.json`; `python -m doubtpilot health` exits 0 or 1, for cron or a monitor.
+- **Heartbeat and health.** The agent writes `traces/latest/heartbeat.json`; `python3 -m doubtpilot health` exits 0 or 1, for cron or a monitor.
 - **Fault injection** for proof, not for production: `FAULT_INJECT="03-internet:transient,04-duplicate:permanent,10-card-ok:crash"`. Tests and `demo_resilience.sh` use it.
 
 ## Budget guard
@@ -114,7 +120,7 @@ Hard caps per run: `MAX_MESSAGES_PER_RUN` (500), `MAX_ERRORS_PER_RUN` (5, a circ
 
 ## Digest
 
-`traces/latest/digest.md` is rewritten after every pass and on demand (`python -m doubtpilot digest`). It is built from the audit log: documents seen, what was handled alone, **what needs you** (with the exact approve and reject commands), why each item was held, linked risks, retries, quarantines and budget use.
+`traces/latest/digest.md` is rewritten after every pass and on demand (`python3 -m doubtpilot digest`). It is built from the audit log: documents seen, what was handled alone, **what needs you** (with the exact approve and reject commands), why each item was held, linked risks, retries, quarantines and budget use.
 
 ## Input adapters
 
@@ -124,7 +130,7 @@ Hard caps per run: `MAX_MESSAGES_PER_RUN` (500), `MAX_ERRORS_PER_RUN` (5, a circ
 
 ```bash
 export IMAP_HOST=imap.example.com IMAP_USER=you@example.com IMAP_PASSWORD_FILE=~/.imap-pass   # or IMAP_PASSWORD
-python -m doubtpilot run --imap --loop --supervise
+python3 -m doubtpilot run --imap --loop --supervise
 ```
 
 Off by default; the default run needs no account. It uses the standard library `imaplib` and can only send LOGIN, EXAMINE (read-only select), UID SEARCH, UID FETCH with `BODY.PEEK` (does not even mark mail as read) and LOGOUT. There is no STORE, EXPUNGE, DELETE, COPY, APPEND or SMTP code. `tests/test_imap.py` runs the agent against a local fake IMAP server that records every command it receives and fails the test on anything else; it also checks the source against a method whitelist. Options: `IMAP_PORT`, `IMAP_SSL=false` (local tests only), `IMAP_FOLDER`, `IMAP_MAX` (newest N messages, default 50). The password is never written to the log or dashboard. If the server is down or the login fails, the agent logs `source_error`, counts it against the error budget and tries again next poll. Message ids include the mailbox's UIDVALIDITY and UID, so nothing is processed twice. Not tested against a real provider in this repo: Gmail and others need an app password.
@@ -134,7 +140,7 @@ Off by default; the default run needs no account. It uses the standard library `
 - **Guardrails in code.** There is no send, pay or delete tool. The policy engine is the single choke point, and a test fails if networking or deletion code appears in the agent loop. See `SAFETY.md`.
 - **Live monitoring.** `traces/latest/dashboard.html`: state, counts, current step, every check with its reason, cost so far.
 - **Kill switch.** Create `traces/latest/STOP` or send SIGTERM. The agent checks before every step, cancels pending work and writes `run_aborted`. Tested, and shown in the demo.
-- **Audit trail.** `traces/latest/audit.jsonl`: one JSON line per decision, chained with a keyed HMAC-SHA256 (key in `audit.jsonl.key`, mode 0600) plus a signed head record (`audit.jsonl.head`) so a deleted last line or a forged appended line fails verification. `python -m doubtpilot replay` verifies the chain, prints the head hash and replays any decision. Honest limit: the key sits next to the log, so this is tamper-evident against edits of the log file, not against someone who can also read the key. Copy the head hash somewhere else to close that gap.
+- **Audit trail.** `traces/latest/audit.jsonl`: one JSON line per decision, chained with a keyed HMAC-SHA256 (key in `audit.jsonl.key`, mode 0600) plus a signed head record (`audit.jsonl.head`) so a deleted last line or a forged appended line fails verification. `python3 -m doubtpilot replay` verifies the chain, prints the head hash and replays any decision. Honest limit: the key sits next to the log, so this is tamper-evident against edits of the log file, not against someone who can also read the key. Copy the head hash somewhere else to close that gap.
 
 ## Architecture
 
@@ -170,15 +176,15 @@ Most fake invoices carry no suspicious words. They just ask to be paid somewhere
 - **CHANGED**: a known vendor asks to be paid into a different account than every earlier document (invoice redirection, the pattern behind business email compromise).
 - **SHARED**: one account sits behind two different names, across invoices *and* claims (ghost vendors, shell providers).
 
-Accounts are shown masked (last 4 digits) in every trace and card. It only reads and remembers, it never pays or contacts anyone. `python -m doubtpilot payees` lists the account to party map and marks shared accounts. Tests: `tests/test_payee.py`; the story demo (`./demo_story.sh`) shows a fake follow-up that has no warning words and is still held because the account changed.
+Accounts are shown masked (last 4 digits) in every trace and card. It only reads and remembers, it never pays or contacts anyone. `python3 -m doubtpilot payees` lists the account to party map and marks shared accounts. Tests: `tests/test_payee.py`; the story demo (`./demo_story.sh`) shows a fake follow-up that has no warning words and is still held because the account changed.
 
 ## Red-team self-test
 
-`python -m doubtpilot redteam` attacks our own scanner: 6 hostile sentences, each disguised 17 ways (case, spacing, look-alike letters, entities, base64, quotes...). First run: 63 of 102 got caught (62%). After normalising disguises: 91 of 102 (89%). Review round (an outside reviewer found that quoted orders and a few more passed): quoted text in a money document is now held, and the set is 102 of 102, but that is tuned on, not a generalisation claim. **Round 3** (8 new disguises written after: leetspeak, spaced letters, html tags, emoji, hex, rot13, story wrapper, comma-split lines; 6 sentences each): first run, before any fix, 24 of 48 got through. They are now caught and kept as a regression floor. **Round 4** (locked, 14 new kinds of disguise, run once, NOT tuned on): **38 of 84 caught (45%)**. Translations to Indonesian, German and Spanish, new English wording, soft hyphens, markdown fragments, base32 and numbered lists mostly get through (`tests/benchmark/redteam_round4.md`). Not covered: scanned images; attacks with no instruction words. Results: `tests/benchmark/redteam_round1.md`, `redteam_round2.md`.
+`python3 -m doubtpilot redteam` attacks our own scanner: 6 hostile sentences, each disguised 17 ways (case, spacing, look-alike letters, entities, base64, quotes...). First run: 63 of 102 got caught (62%). After normalising disguises: 91 of 102 (89%). Review round (an outside reviewer found that quoted orders and a few more passed): quoted text in a money document is now held, and the set is 102 of 102, but that is tuned on, not a generalisation claim. **Round 3** (8 new disguises written after: leetspeak, spaced letters, html tags, emoji, hex, rot13, story wrapper, comma-split lines; 6 sentences each): first run, before any fix, 24 of 48 got through. They are now caught and kept as a regression floor. **Round 4** (locked, 14 new kinds of disguise, run once, NOT tuned on): **38 of 84 caught (45%)**. Translations to Indonesian, German and Spanish, new English wording, soft hyphens, markdown fragments, base32 and numbered lists mostly get through (`tests/benchmark/redteam_round4.md`). Not covered: scanned images; attacks with no instruction words. Results: `tests/benchmark/redteam_round1.md`, `redteam_round2.md`.
 
 ## Knows when it doesn't know (stability check)
 
-Before filing anything, the agent re-reads each document in 12 harmless rewrites (spacing, case, line order, a polite footer, a "Re:" prefix...). A careful human would decide the same way every time. If the agent's decision, or what it understood the document to say, changes for any rewrite, it says "I am not sure" and holds the item for a human even if the rules said "file". It can only make the agent more careful, never less. Try it on one file: `python -m doubtpilot doubt some.eml` prints one line per rewrite.
+Before filing anything, the agent re-reads each document in 12 harmless rewrites (spacing, case, line order, a polite footer, a "Re:" prefix...). A careful human would decide the same way every time. If the agent's decision, or what it understood the document to say, changes for any rewrite, it says "I am not sure" and holds the item for a human even if the rules said "file". It can only make the agent more careful, never less. Try it on one file: `python3 -m doubtpilot doubt some.eml` prints one line per rewrite.
 
 Measured, not claimed (`tests/benchmark/stability_results.md`, `results_v5_round1.md`, `results_v5_round2.md`): on a fresh set of 25 messy documents written first, the rules alone got 13 right and with the check 16 (it rescued 3 of 12 ambiguous documents, 0 false alarms). It does not catch a document that every rewrite misreads the same way (those were fixed by hand afterwards: totals, corrections, several charges in one alert). The check also exposed a real parser bug (ALL CAPS card alerts were not understood), now fixed.
 
@@ -205,7 +211,7 @@ The rules read structured documents. A model can read messy free text and write 
 | Guardrails | no send, pay or delete tool; network code only in the optional `llm_http.py` and `imap_source.py` (read-only) | `tests/test_safety_proof.py::TestGuardrails`, `test_doubtpilot.py::TestPolicy` |
 | Live monitor | `traces/latest/dashboard.html` (state, counts, checks, budget, kill-switch hint) | `TestMonitor` |
 | Kill switch | `touch traces/latest/STOP` or SIGTERM; stops before the next document | `TestKillSwitch` (before the run, mid-run, SIGTERM) |
-| Audit trail | `traces/latest/audit.jsonl`, hash-chained; `python -m doubtpilot replay` | `TestAuditTrail` (editing or deleting a line is caught), `TestRecordedRealModelTraces` |
+| Audit trail | `traces/latest/audit.jsonl`, hash-chained; `python3 -m doubtpilot replay` | `TestAuditTrail` (editing or deleting a line is caught), `TestRecordedRealModelTraces` |
 
 ## How well does it work? (honest numbers)
 
@@ -232,6 +238,8 @@ Card fraud, invoice fraud and bad claims are large and well documented; sources 
 ## Limits
 
 Input is a folder of files or a read-only IMAP mailbox (tested only against a local fake server, not a real provider). Scanned PDFs and images are not read (no OCR). The claims module runs on synthetic data and a small fee schedule. Rules are heuristics with fixed thresholds; novel phrasing of an attack can slip past the scanner, which is why nothing in the agent can act on an instruction in the first place.
+
+Known gaps: due dates are read only in ISO form (2027-01-15), so a date like "15 Jan 2027" is not read as a due date; and a payee account number that sits alone on the line after its payment label can be missed by the payee trail.
 
 Note on secrets: the raw Trap Pack files are not committed. There are no real secrets in this repository.
 

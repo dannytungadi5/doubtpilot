@@ -89,9 +89,11 @@ class TestGuardrails(unittest.TestCase):
     def test_no_module_except_the_llm_http_client_can_reach_the_network_or_delete(self):
         banned = re.compile(r"\b(smtplib|socket|urllib|http\.client|requests|subprocess|os\.remove|os\.unlink|shutil\.rmtree)\b")
         allowed = {"llm_http.py", "supervisor.py", "demo.py", "demo_resilience.py", "imap_source.py", "sources.py"}   # http client; restart child process; demos spawn the agent
-        for f in os.listdir(os.path.join(ROOT, "src/doubtpilot")):
-            if f.endswith(".py") and f not in allowed:
-                src = open(os.path.join(ROOT, "src/doubtpilot", f)).read()
+        base = os.path.join(ROOT, "src/doubtpilot")
+        files = sorted(os.path.relpath(os.path.join(d, n), base) for d, _, ns in os.walk(base) for n in ns)
+        for f in files:
+            if f.endswith(".py") and os.path.basename(f) not in allowed:
+                src = open(os.path.join(base, f)).read()
                 code = "\n".join(l for l in src.splitlines() if not l.strip().startswith("#"))
                 self.assertIsNone(banned.search(code), f"{f} uses a banned capability")
 

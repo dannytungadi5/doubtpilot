@@ -7,8 +7,8 @@ export PYTHONPATH="$REPO/src"
 for mode in off replay; do
   W=$(mktemp -d); cp -r tests/fixtures/messy "$W/inbox"
   echo "=== LLM_PROVIDER=$mode ==="
-  (cd "$W" && LLM_PROVIDER=$mode LLM_TRACE_DIR="$REPO/tests/llm_traces" python -m doubtpilot run --mock --inbox inbox >/dev/null \
-    && python - <<'PY'
+  (cd "$W" && LLM_PROVIDER=$mode LLM_TRACE_DIR="$REPO/tests/llm_traces" python3 -m doubtpilot run --mock --inbox inbox >/dev/null \
+    && python3 - <<'PY'
 import json
 n=0
 for l in open("traces/latest/audit.jsonl"):
@@ -18,6 +18,6 @@ for l in open("traces/latest/audit.jsonl"):
         n+=1
 print("  model events:", n)
 PY
-  python -m doubtpilot digest | head -12) || true
+  python3 -m doubtpilot digest | head -12) || true
   rm -rf "$W"
 done

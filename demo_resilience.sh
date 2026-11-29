@@ -3,4 +3,4 @@
 set -e
 cd "$(dirname "$0")"
 export PYTHONPATH=src
-python -m doubtpilot demo-resilience
+python3 -m doubtpilot demo-resilience

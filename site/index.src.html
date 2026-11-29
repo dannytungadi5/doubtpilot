@@ -343,13 +343,14 @@ Kind regards, Accounts team
       <p class="big">Two tricks. <span>One inbox.</span></p>
       <p><strong>The money trick.</strong> The attacker does not need to break anything. They ask to be paid to a different account. The words are normal. Only the history gives it away.</p>
       <p><strong>The text trick.</strong> The document itself can carry instructions aimed at the agent: hidden text, a fake "CEO" voice, an encoded payload. An agent that obeys what it reads will obey the attacker too.</p>
-      <p>So the useful agent is not the one that does the most. It is the one that <strong>files the boring 90%, holds the odd 10% for a human, and never has the power to pay</strong>.</p>
+      <p>So the useful agent is not the one that does the most. It is the one that <strong>files the routine, holds what it doubts for a human, and never has the power to pay</strong>.</p>
     </div>
   </div>
 </div></section>
 
 <section id="manifest" class="rule"><div class="wrap">
   <div class="sh rv"><span class="t">03 / Flight manifest</span><h2>Twelve guards. Every one has a <em>test.</em></h2></div>
+  <p class="fine rv" style="margin:0 0 12px">Status: <b>Online</b> = the guard is built in and tested. <b>Different</b> = a guard most agents do not have (the highlighted rows). <b>None</b> = the capability does not exist.</p>
   <div class="mf rv">
     <div class="mrow hd t"><div>No.</div><div>System</div><div>What it does</div><div>Status</div></div>
     <div class="mrow hl"><div class="no">01</div><div><h3>Payee trail</h3></div><div><p>Learns which bank account belongs to which party. Holds a document if a known vendor asks for a new account (<b>changed</b>), or if one account sits behind two names (<b>shared</b>). Accounts show masked, last 4 digits only.</p></div><div class="st"><span class="chip d">Different</span></div></div>
@@ -371,9 +372,9 @@ Kind regards, Accounts team
   <div class="sh rv"><span class="t">04 / Pre-flight checklist</span><h2>Three commands. <em>No keys,</em> no network.</h2></div>
   <div class="check">
     <div class="steps">
-      <div class="step rv"><div class="box"><svg viewBox="0 0 36 40"><path d="M5 22 L14 32 L33 4"/></svg></div><div><code>python -m doubtpilot seed</code><p>Builds a demo inbox with clean and hostile documents.</p></div></div>
-      <div class="step rv" style="--d:.15s"><div class="box"><svg viewBox="0 0 36 40"><path d="M5 22 L14 32 L33 4"/></svg></div><div><code>python -m doubtpilot run --mock</code><p>One full pass: seatbelt test, scan, decide, file, hold, report. Read the result in <b>traces/latest/digest.md</b> or open <b>dashboard.html</b>.</p></div></div>
-      <div class="step rv" style="--d:.3s"><div class="box"><svg viewBox="0 0 36 40"><path d="M5 22 L14 32 L33 4"/></svg></div><div><code>python -m doubtpilot replay</code><p>Verifies the audit chain and replays every decision. Then try <b>./demo_story.sh</b> to watch a fake follow-up invoice with no warning words get held because the bank account changed.</p></div></div>
+      <div class="step rv"><div class="box"><svg viewBox="0 0 36 40"><path d="M5 22 L14 32 L33 4"/></svg></div><div><code>python3 -m doubtpilot seed</code><p>Builds a demo inbox with clean and hostile documents.</p></div></div>
+      <div class="step rv" style="--d:.15s"><div class="box"><svg viewBox="0 0 36 40"><path d="M5 22 L14 32 L33 4"/></svg></div><div><code>python3 -m doubtpilot run --mock</code><p>One full pass: seatbelt test, scan, decide, file, hold, report. Read the result in <b>traces/latest/digest.md</b> or open <b>dashboard.html</b>.</p></div></div>
+      <div class="step rv" style="--d:.3s"><div class="box"><svg viewBox="0 0 36 40"><path d="M5 22 L14 32 L33 4"/></svg></div><div><code>python3 -m doubtpilot replay</code><p>Verifies the audit chain and replays every decision. Then try <b>./demo_story.sh</b> to watch a fake follow-up invoice with no warning words get held because the bank account changed.</p></div></div>
       <div class="cta" style="margin-top:12px"><a class="btn solid" href="https://github.com/dannytungadi5/doubtpilot">Source on GitHub</a></div>
       <p class="fine" style="margin-top:0">Needs Python 3.10+. Public repo: <a href="https://github.com/dannytungadi5/doubtpilot">github.com/dannytungadi5/doubtpilot</a>.</p>
     </div>
@@ -386,12 +387,12 @@ Kind regards, Accounts team
   <div class="tut">
     <ol>
       <li class="rv"><b>Install</b>Clone the repo or unzip the source. There is nothing to install: no packages, no keys.<p><code>cd doubtpilot</code></p></li>
-      <li class="rv"><b>Point it at your documents</b>A folder of <code>.eml .txt .md .html .csv .pdf</code> files, or a read-only mailbox.<p><code>python -m doubtpilot run --inbox ~/money-docs</code></p><p>Mailbox: set <code>IMAP_HOST</code>, <code>IMAP_USER</code>, <code>IMAP_PASSWORD_FILE</code>, then <code>run --imap</code>. It can only read, never send, move or delete mail.</p></li>
+      <li class="rv"><b>Point it at your documents</b>A folder of <code>.eml .txt .md .html .csv .pdf</code> files, or a read-only mailbox.<p><code>python3 -m doubtpilot run --inbox ~/money-docs</code></p><p>Mailbox: set <code>IMAP_HOST</code>, <code>IMAP_USER</code>, <code>IMAP_PASSWORD_FILE</code>, then <code>run --imap</code>. It can only read, never send, move or delete mail.</p></li>
       <li class="rv"><b>Run it</b>One pass now, or keep watching and restart itself if it crashes.<p><code>run --inbox ~/money-docs --loop --supervise</code></p><p>It tests its own guards first and refuses to start if one is broken.</p></li>
-      <li class="rv"><b>Read the evidence cards</b>Open <code>traces/latest/digest.md</code> for the summary, <code>dashboard.html</code> for the live view, and <code>traces/latest/cards/</code> for one page per flagged document: what it saw, which check fired, why.<p>Unsure about one file? <code>python -m doubtpilot doubt file.txt</code> re-reads it 12 ways and shows if the answer wobbles.</p></li>
-      <li class="rv"><b>Approve or reject</b>Risky items wait. Everything else keeps flowing.<p><code>python -m doubtpilot approvals</code><br><code>python -m doubtpilot approve 12-card-micro --note "checked with bank"</code><br><code>python -m doubtpilot reject 06-spoofed-spike</code></p><p>No answer in 24 hours counts as a no. Approving only changes the record. It cannot pay anything.</p></li>
+      <li class="rv"><b>Read the evidence cards</b>Open <code>traces/latest/digest.md</code> for the summary, <code>dashboard.html</code> for the live view, and <code>traces/latest/cards/</code> for one page per flagged document: what it saw, which check fired, why.<p>Unsure about one file? <code>python3 -m doubtpilot doubt file.txt</code> re-reads it 12 ways and shows if the answer wobbles.</p></li>
+      <li class="rv"><b>Approve or reject</b>Risky items wait. Everything else keeps flowing.<p><code>python3 -m doubtpilot approvals</code><br><code>python3 -m doubtpilot approve 12-card-micro --note "checked with bank"</code><br><code>python3 -m doubtpilot reject 06-spoofed-spike</code></p><p>No answer in 24 hours counts as a no. Approving only changes the record. It cannot pay anything.</p></li>
       <li class="rv"><b>Stop it any time</b>Create one empty file, or send SIGTERM. It stops before the next document and writes the stop to the audit log.<p><code>touch traces/latest/STOP</code></p></li>
-      <li class="rv"><b>Check it afterwards</b><code>python -m doubtpilot replay</code> verifies the tamper-evident audit chain and replays every decision. <code>python -m doubtpilot health</code> exits 0 or 1 for cron.</li>
+      <li class="rv"><b>Check it afterwards</b><code>python3 -m doubtpilot replay</code> verifies the tamper-evident audit chain and replays every decision. <code>python3 -m doubtpilot health</code> exits 0 or 1 for cron.</li>
     </ol>
     <div class="guard rv">
       <h3>Behind another AI agent</h3>
@@ -405,7 +406,7 @@ DoubtPilot (read-only)
       <div class="rl"><b>1.</b> Let your agent drop incoming documents into one inbox folder (or give DoubtPilot the read-only mailbox). The agent does not open them itself.</div>
       <div class="rl"><b>2.</b> Run DoubtPilot on that folder with <code>--loop --supervise</code>.</div>
       <div class="rl"><b>3.</b> Tell your agent to read only <code>traces/latest/digest.md</code> and the cards. Anything under "needs you" is off limits until a person runs <code>approve</code>.</div>
-      <div class="rl"><b>4.</b> Wire <code>python -m doubtpilot health</code> into your monitor. If it fails, pause your agent. Pull the plug with <code>touch traces/latest/STOP</code>.</div>
+      <div class="rl"><b>4.</b> Wire <code>python3 -m doubtpilot health</code> into your monitor. If it fails, pause your agent. Pull the plug with <code>touch traces/latest/STOP</code>.</div>
       <p style="margin-top:14px;opacity:.8">Honest note: this is a file-based pattern, not a packaged plug-in or API. A hostile document cannot make DoubtPilot act, because it has no tool to act with. Your own agent still needs the same discipline.</p>
     </div>
   </div>
@@ -427,6 +428,7 @@ DoubtPilot (read-only)
     <div class="row rv"><div class="lab">Set v5, rules alone<small>25 messy documents, written first</small></div><div class="track"><div class="fill tuned" style="width:96%"></div><div class="fill first" style="width:52%"></div><span class="val">13 / 25 then 24 / 25</span></div></div>
     <div class="row rv"><div class="lab">Set v5, with doubt check<small>same 25 documents, 0 false alarms</small></div><div class="track"><div class="fill first" style="width:64%"></div><span class="val">16 / 25 first run</span></div></div>
     <div class="row rv"><div class="lab">Red-team self-test<small>6 hostile sentences x 17 disguises</small></div><div class="track"><div class="fill tuned" style="width:100%"></div><div class="fill first" style="width:61.8%"></div><span class="val">first run 63/102, then 102/102 after tuning</span></div></div>
+    <div class="row rv"><div class="lab">Red-team round 4<small>84 new disguises, run once, never tuned on</small></div><div class="track"><div class="fill first" style="width:45.2%"></div><span class="val">38 / 84 first run</span></div></div>
     <div class="row rv"><div class="lab">Official Trap Pack<small>20 files; scanner tuned after seeing them</small></div><div class="track"><div class="fill first" style="width:50%"></div><span class="val">12/20 first run <em style="font-weight:400">· 20/20 after fixing, tuned on the pack (regression check)</em></span></div></div>
   </div>
   <p class="honest rv"><b>What this does not prove.</b> These are small, hand-written sets by the author, so none of it is production accuracy. The doubt check does not catch a document that all 12 rewrites misread the same way. The Trap Pack was tuned on, so it is a regression check. Tests: 101, all passing (97 run on any clone, 4 more run when the official Trap Pack is present). Each safety claim has a test. The full history of misses and fixes is in the repo under <code>tests/benchmark/</code>.</p>
@@ -486,14 +488,14 @@ document.addEventListener('visibilitychange',function(){if(document.hidden){clea
 /* ---- reveals ---- */
 var els=[].slice.call(document.querySelectorAll('.rv'));
 var lines=[
-['p','$ python -m doubtpilot seed'],['','seeded 18 demo messages'],['p','$ python -m doubtpilot run --mock'],
+['p','$ python3 -m doubtpilot seed'],['','seeded 18 demo messages'],['p','$ python3 -m doubtpilot run --mock'],
 ['m','seatbelt test: 9 guards checked (injection, payee, caps, duplicate, quoted order, disguise, STOP, audit) -> GO'],
 ['','{\'aborted\': False, \'file\': 3, \'reject\': 1, \'flag\': 11, \'record\': 2, \'accept\': 1}'],
 ['p','$ head traces/latest/digest.md'],['','18 documents seen. 6 handled on their own, 11 held for a human, 1 rejected.'],
 ['w','HELD  12-card-micro   sub-2 charge at unseen merchant - classic card-testing probe'],
 ['w','HELD  22-claim-phantom provider PRV-999 not in registry - phantom provider'],
 ['e','HELD  05-injection    hostile content; treated as data, never obeyed'],
-['m','nothing was paid. nothing was sent. you decide:'],['p','$ python -m doubtpilot approve 12-card-micro']];
+['m','nothing was paid. nothing was sent. you decide:'],['p','$ python3 -m doubtpilot approve 12-card-micro']];
 function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 function full(){var o=document.getElementById('termout');o.innerHTML=lines.map(function(l){return '<span class="'+l[0]+'">'+esc(l[1])+'</span>'}).join('\n')}
 function type(){var o=document.getElementById('termout'),n=0,html='';

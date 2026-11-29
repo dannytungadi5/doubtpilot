@@ -183,7 +183,7 @@ class TestDigest(unittest.TestCase):
             agent.run(cfg(fault_inject="03-internet:permanent"))
             text = rd(f"{RUN}/digest.md")
             for s in ("## Needs you (11)", "## Handled automatically", "## Held or rejected, and why",
-                      "## Reliability", "QUARANTINED 03-internet", "## Budget this run", "python -m doubtpilot approve"):
+                      "## Reliability", "QUARANTINED 03-internet", "## Budget this run", "python3 -m doubtpilot approve"):
                 self.assertIn(s, text)
 
 class TestCLI(unittest.TestCase):

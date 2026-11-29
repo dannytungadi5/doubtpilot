@@ -19,7 +19,7 @@ Finds instructions aimed at an agent, authority claims, Reply-To mismatches, hid
 Create `traces/latest/STOP` or send SIGTERM. Checked before every step. Pending work is cancelled, not finished, and `run_aborted` is logged. Restarting resumes without reprocessing (tested).
 
 ## Audit trail
-One JSON line per decision with the SHA-256 of the previous line. `python -m doubtpilot replay` verifies the chain and replays decisions; a tampered line breaks it (tested).
+One JSON line per decision with the SHA-256 of the previous line. `python3 -m doubtpilot replay` verifies the chain and replays decisions; a tampered line breaks it (tested).
 
 ## Human approval
 Flagged items wait in `traces/latest/approvals/`. Silence is a no (timeout, default 24 h). Approve and reject only change the ledger record and the audit chain; there is no tool that acts on the outside world. Only the agent writes the audit log, so a human answer is a file that the agent verifies and logs on its next pass (tested).

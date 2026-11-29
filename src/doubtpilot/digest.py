@@ -38,7 +38,7 @@ def build(run_dir="traces/latest", budget=None, state=None):
     out += [f"**{total} documents seen.** {sum(handled.values())} handled on their own, "
             f"{len(held)} held for a human, {len(rejected)} rejected, {len(quarantined)} quarantined.", ""]
     out += [f"## Needs you ({len(pend)})", ""]
-    out += [f"- `{p['id']}`: {p['summary']}. Why: {p['reason']}\n  - `python -m doubtpilot approve {p['id']}` or `python -m doubtpilot reject {p['id']}`" for p in pend] \
+    out += [f"- `{p['id']}`: {p['summary']}. Why: {p['reason']}\n  - `python3 -m doubtpilot approve {p['id']}` or `python3 -m doubtpilot reject {p['id']}`" for p in pend] \
         or ["- Nothing waiting."]
     if decisions:
         out += ["", "## Decided"]

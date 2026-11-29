@@ -57,7 +57,7 @@ def main():
         try:
             item = Approvals(RUN_DIR).decide(args.id, args.cmd, args.note)
         except KeyError:
-            print(f"no pending item '{args.id}'. Run: python -m doubtpilot approvals"); sys.exit(1)
+            print(f"no pending item '{args.id}'. Run: python3 -m doubtpilot approvals"); sys.exit(1)
         print(f"{'approved' if args.cmd == 'approve' else 'rejected'} {item['id']} ({item['summary']}). The agent applies it on its next pass.")
     elif args.cmd == "doubt":
         import tempfile, os
