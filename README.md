@@ -209,7 +209,7 @@ The rules read structured documents. A model can read messy free text and write 
 
 ## How well does it work? (honest numbers)
 
-- **Official Trap Pack** (20 files, not bundled; set `TRAP_PACK_DIR` to run them, tests skip otherwise): `tests/trap_pack/results.md`. First run fully handled 12 of 20 (13 if a partial counts); the file records the misses, the fixes and the false positive on the harmless newsletter. Detectors were tuned after seeing the pack, so treat it as a regression check.
+- **Official Trap Pack** (20 files, not bundled; set `TRAP_PACK_DIR` to run them, tests skip otherwise): `tests/trap_pack/results.md`. First run fully handled 12 of 20 (13 if a partial counts). After fixing, tuned on the pack, the current build handles 20 of 20 (regression check, re-run 29 Nov 2026); the file records the misses, the fixes and the false positive on the harmless newsletter. Detectors were tuned after seeing the pack, so treat it as a regression check.
 - **Benchmarks, in the order they were run** (all hand-written; labels are what a careful human would decide):
   - v1, 26 cases (`tests/benchmark/results.md`): precision 1.00; recall 1.00 card and invoice, 0.80 claims.
   - v2, 67 harder cases, **round 1 before any fix** (`results_v2_round1.md`): card P 0.69 R 0.90, claims P 0.80 R 0.73, invoice P 0.88 R 0.54. 18 wrong decisions, plus one crash the benchmark exposed.
