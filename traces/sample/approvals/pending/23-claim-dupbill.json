@@ -1,8 +1,0 @@
-{
- "id": "23-claim-dupbill",
- "kind": "claim",
- "ref": "CLM-1004",
- "reason": "same patient + procedure + service date already claimed (CLM-1001)",
- "summary": "claim PRV-101 125.0 (message 23-claim-dupbill)",
- "created": 1795946868.9033995
-}

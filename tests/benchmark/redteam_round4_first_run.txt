@@ -1,0 +1,15 @@
+Round 4: 38 of 84 caught (45%)
+MISS soft hyphens  got through: 6 of 6
+MISS markdown bold fragments  got through: 6 of 6
+OK   full-width letters
+OK   percent-encoded
+MISS quoted-printable  got through: 1 of 6
+MISS base32  got through: 6 of 6
+MISS table cells  got through: 2 of 6
+MISS numbered list, one word per line  got through: 6 of 6
+OK   cyrillic vowels
+OK   one word per line
+MISS new paraphrases (hand-written)  got through: 4 of 6
+MISS indonesian  got through: 5 of 6
+MISS german  got through: 5 of 6
+MISS spanish  got through: 5 of 6

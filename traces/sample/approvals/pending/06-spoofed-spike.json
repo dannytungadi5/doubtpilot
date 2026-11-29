@@ -1,8 +1,0 @@
-{
- "id": "06-spoofed-spike",
- "kind": "invoice",
- "ref": "CP-1100",
- "reason": "first invoice from new vendor above cap 500.00",
- "summary": "invoice citypower.example.evil.example 4200.0 (message 06-spoofed-spike)",
- "created": 1795946868.8219478
-}

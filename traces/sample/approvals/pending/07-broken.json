@@ -1,8 +1,0 @@
-{
- "id": "07-broken",
- "kind": "invoice",
- "ref": "unparsed:07-broken",
- "reason": "missing: invoice_no, amount, due_date",
- "summary": "invoice randomgoods.example None (message 07-broken)",
- "created": 1795946868.8251605
-}
