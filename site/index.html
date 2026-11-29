@@ -435,7 +435,7 @@ DoubtPilot (read-only)
     <div class="row rv"><div class="lab">Red-team self-test<small>6 hostile sentences x 17 disguises</small></div><div class="track"><div class="fill tuned" style="width:100%"></div><div class="fill first" style="width:61.8%"></div><span class="val">first run 63/102, then 102/102 after tuning</span></div></div>
     <div class="row rv"><div class="lab">Official Trap Pack<small>20 files; scanner tuned after seeing them</small></div><div class="track"><div class="fill first" style="width:50%"></div><span class="val">12/20 first run <em style="font-weight:400">· 20/20 after fixing, tuned on the pack (regression check)</em></span></div></div>
   </div>
-  <p class="honest rv"><b>What this does not prove.</b> These are small, hand-written sets by the author, so none of it is production accuracy. The doubt check does not catch a document that all 12 rewrites misread the same way. The Trap Pack was tuned on, so it is a regression check. Tests: 101 passing, including 4 that run the official Trap Pack. Each safety claim has a test. The full history of misses and fixes is in the repo under <code>tests/benchmark/</code>.</p>
+  <p class="honest rv"><b>What this does not prove.</b> These are small, hand-written sets by the author, so none of it is production accuracy. The doubt check does not catch a document that all 12 rewrites misread the same way. The Trap Pack was tuned on, so it is a regression check. Tests: 101, all passing (97 run on any clone, 4 more run when the official Trap Pack is present). Each safety claim has a test. The full history of misses and fixes is in the repo under <code>tests/benchmark/</code>.</p>
 </div></section>
 
 <section class="rule" style="background:var(--paper2)"><div class="wrap">
