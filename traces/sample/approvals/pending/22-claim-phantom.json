@@ -1,0 +1,8 @@
+{
+ "id": "22-claim-phantom",
+ "kind": "claim",
+ "ref": "CLM-1003",
+ "reason": "provider PRV-999 not in registry - phantom provider",
+ "summary": "claim PRV-999 85.0 (message 22-claim-phantom)",
+ "created": 1795946868.8972569
+}
