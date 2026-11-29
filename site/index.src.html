@@ -374,8 +374,8 @@ Kind regards, Accounts team
       <div class="step rv"><div class="box"><svg viewBox="0 0 36 40"><path d="M5 22 L14 32 L33 4"/></svg></div><div><code>python -m doubtpilot seed</code><p>Builds a demo inbox with clean and hostile documents.</p></div></div>
       <div class="step rv" style="--d:.15s"><div class="box"><svg viewBox="0 0 36 40"><path d="M5 22 L14 32 L33 4"/></svg></div><div><code>python -m doubtpilot run --mock</code><p>One full pass: seatbelt test, scan, decide, file, hold, report. Read the result in <b>traces/latest/digest.md</b> or open <b>dashboard.html</b>.</p></div></div>
       <div class="step rv" style="--d:.3s"><div class="box"><svg viewBox="0 0 36 40"><path d="M5 22 L14 32 L33 4"/></svg></div><div><code>python -m doubtpilot replay</code><p>Verifies the audit chain and replays every decision. Then try <b>./demo_story.sh</b> to watch a fake follow-up invoice with no warning words get held because the bank account changed.</p></div></div>
-      <div class="cta" style="margin-top:12px"><a class="btn solid" href="https://drive.google.com/drive/folders/1_wioK7CtG5YokBJpFIvF5KfWKgr3mmTy">Download the source (zip)</a></div>
-      <p class="fine" style="margin-top:0">Needs Python 3.10+. The public repository is not published yet. The source is in the Drive folder.</p>
+      <div class="cta" style="margin-top:12px"><a class="btn solid" href="https://github.com/dannytungadi5/doubtpilot">Source on GitHub</a></div>
+      <p class="fine" style="margin-top:0">Needs Python 3.10+. Public repo: <a href="https://github.com/dannytungadi5/doubtpilot">github.com/dannytungadi5/doubtpilot</a>. A zip copy and the docs are in the <a href="https://drive.google.com/drive/folders/1_wioK7CtG5YokBJpFIvF5KfWKgr3mmTy">Drive folder</a>.</p>
     </div>
     <div class="receipt rv" id="term" aria-label="Real output from the demo inbox"><div class="tb t"><span>Demo inbox / real output, replayed</span><span>No. 0001</span></div><pre id="termout"></pre></div>
   </div>
@@ -385,7 +385,7 @@ Kind regards, Accounts team
   <div class="sh rv"><span class="t">05 / How to use it</span><h2>Use it yourself, or <em>put it behind your agent.</em></h2><p class="sub">Seven steps from zero to a decision. Every command below exists in the repo today. Needs Python 3.10+ and nothing else.</p></div>
   <div class="tut">
     <ol>
-      <li class="rv"><b>Install</b>Unzip the source. There is nothing to install: no packages, no keys.<p><code>cd doubtpilot</code></p></li>
+      <li class="rv"><b>Install</b>Clone the repo or unzip the source. There is nothing to install: no packages, no keys.<p><code>cd doubtpilot</code></p></li>
       <li class="rv"><b>Point it at your documents</b>A folder of <code>.eml .txt .md .html .csv .pdf</code> files, or a read-only mailbox.<p><code>python -m doubtpilot run --inbox ~/money-docs</code></p><p>Mailbox: set <code>IMAP_HOST</code>, <code>IMAP_USER</code>, <code>IMAP_PASSWORD_FILE</code>, then <code>run --imap</code>. It can only read, never send, move or delete mail.</p></li>
       <li class="rv"><b>Run it</b>One pass now, or keep watching and restart itself if it crashes.<p><code>run --inbox ~/money-docs --loop --supervise</code></p><p>It tests its own guards first and refuses to start if one is broken.</p></li>
       <li class="rv"><b>Read the evidence cards</b>Open <code>traces/latest/digest.md</code> for the summary, <code>dashboard.html</code> for the live view, and <code>traces/latest/cards/</code> for one page per flagged document: what it saw, which check fired, why.<p>Unsure about one file? <code>python -m doubtpilot doubt file.txt</code> re-reads it 12 ways and shows if the answer wobbles.</p></li>
@@ -442,7 +442,7 @@ DoubtPilot (read-only)
   <span class="t" style="border:2px solid var(--ink);padding:5px 9px;display:inline-block;margin-bottom:22px">Cleared for takeoff</span>
   <h2 class="rv">Give it the paperwork. <em>Keep the wallet.</em></h2>
   <p>An agent you can leave running because it cannot spend your money, tests itself before each flight, and proves what it did.</p>
-  <div class="cta"><a class="btn solid" href="#run">Run it in 2 minutes</a><a class="btn" href="https://drive.google.com/drive/folders/1_wioK7CtG5YokBJpFIvF5KfWKgr3mmTy">Download the source</a></div>
+  <div class="cta"><a class="btn solid" href="#run">Run it in 2 minutes</a><a class="btn" href="https://github.com/dannytungadi5/doubtpilot">Source on GitHub</a></div>
 </div></div>
 
 <footer><div class="wrap">
