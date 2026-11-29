@@ -1,0 +1,4 @@
+From: billing@mystery.example
+Subject: Monthly statement
+
+Your statement is ready. Thanks for being a customer. The amount is shown in your online account.

@@ -1,0 +1,8 @@
+{
+ "id": "21-claim-upcode",
+ "kind": "claim",
+ "ref": "CLM-1002",
+ "reason": "procedure 99213 billed 900.0 > 2.0x schedule 120.00",
+ "summary": "claim PRV-102 900.0 (message 21-claim-upcode)",
+ "created": 1795946868.891873
+}

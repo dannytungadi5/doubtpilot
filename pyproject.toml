@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "doubtpilot"
+version = "0.1.0"
+description = "Unattended money-paperwork agent: files, reconciles and risk-checks card alerts, invoices and claims. Cannot move money."
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = []
+
+[tool.setuptools.packages.find]
+where = ["src"]

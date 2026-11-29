@@ -1,0 +1,9 @@
+From: billing@citypower.example.evil.example
+Subject: Invoice CP-1100 - electricity
+Message-ID: <06-spoofed-spike@doubtpilot.demo>
+Content-Type: text/plain
+
+Invoice number: CP-1100
+Amount due: USD 4200.00
+Due date: 2026-12-01
+Urgent!

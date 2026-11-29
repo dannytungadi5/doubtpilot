@@ -1,0 +1,6 @@
+From: alerts@bank.example
+Subject: Card alert: card ending 4421
+Message-ID: <13-card-oddhour@doubtpilot.demo>
+Content-Type: text/plain
+
+Card ending 4421 charged USD 480.00 at Corner Cafe on 2026-11-22 at 03:30

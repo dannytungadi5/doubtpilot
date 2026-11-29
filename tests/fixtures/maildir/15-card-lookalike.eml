@@ -1,0 +1,6 @@
+From: alerts@bank.example
+Subject: Card alert: card ending 4421
+Message-ID: <15-card-lookalike@doubtpilot.demo>
+Content-Type: text/plain
+
+Card ending 4421 charged USD 4200.00 at CityPower Billing Svc on 2026-11-23 at 11:10

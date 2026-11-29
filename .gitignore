@@ -1,0 +1,9 @@
+traces/latest/
+ledger/
+demo_inbox/
+.env
+.venv/
+__pycache__/
+*.pyc
+STOP
+*.egg-info/

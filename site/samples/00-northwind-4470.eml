@@ -1,0 +1,9 @@
+From: billing@northwind.example
+Subject: Invoice NW-4470
+Message-ID: <00-northwind-4470@doubtpilot.demo>
+Content-Type: text/plain
+
+Invoice number: NW-4470
+Amount due: USD 480.00
+Due date: 2026-12-01
+Pay to account: 8800 1100 4417

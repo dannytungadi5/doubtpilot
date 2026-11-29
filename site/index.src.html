@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DoubtPilot | The only AI that raises its hand when it doubts.</title>
+<meta name="description" content="DoubtPilot files your card alerts, invoices and claims, checks each one against your history and against hostile text, and stamps HOLD on what it is not sure about. It cannot move money.">
+<link rel="icon" href="brand/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="brand/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
+<meta name="author" content="Septian Panjaya">
+<meta name="theme-color" content="#f2ead8">
+<meta property="og:title" content="DoubtPilot: The only AI that raises its hand when it doubts.">
+<meta property="og:description" content="Files the routine, holds the rest. A money paperwork agent that cannot move money and stamps HOLD when it is not sure.">
+<meta property="og:url" content="https://doubtpilot.pages.dev/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://doubtpilot.pages.dev/brand/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="DoubtPilot: The only AI that raises its hand when it doubts.">
+<meta name="twitter:description" content="Files the routine, holds the rest. A money paperwork agent that cannot move money and stamps HOLD when it is not sure.">
+<meta name="twitter:image" content="https://doubtpilot.pages.dev/brand/og-image.png">
+<script>document.documentElement.className='js'</script>
+<style>
+/*FONTS*/
+:root{--paper:#f2ead8;--paper2:#e8dec5;--card:#fbf6e8;--ink:#121a33;--stamp:#c93c12;--go:#1e6b4a;--mute:#625f55;--line:#121a33;
+ --disp:'Disp','Arial Narrow',Impact,sans-serif;--serif:'Serif',Georgia,'Times New Roman',serif;--typer:'Typer',ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;overflow-x:clip;max-width:100%}
+body{background:var(--paper);color:var(--ink);font:18px/1.6 var(--serif);-webkit-font-smoothing:antialiased;
+ background-image:radial-gradient(rgba(18,26,51,.055) 1px,transparent 1.2px);background-size:7px 7px;overflow-x:clip;max-width:100%}
+.hero,.stage,.top,section,footer,.final,.belt{overflow-x:clip;max-width:100%}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 40px}
+.t{font:700 12px/1.3 var(--typer);letter-spacing:.16em;text-transform:uppercase}
+.disp{font-family:var(--disp);text-transform:uppercase;font-weight:900}
+
+/* nav */
+.top{border-bottom:2px solid var(--ink);position:sticky;top:0;z-index:20;background:rgba(242,234,216,.94);backdrop-filter:blur(4px)}
+.top .wrap{display:flex;justify-content:space-between;align-items:center;height:62px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:900 28px var(--disp);letter-spacing:.02em;text-transform:uppercase}
+.brand svg{width:30px;height:30px}.brand span{color:var(--stamp)}
+.top nav{display:flex;gap:28px;align-items:center}
+.top nav a{text-decoration:none}
+.top nav a:hover{color:var(--stamp)}
+.btn{display:inline-block;text-decoration:none;font:700 13px var(--typer);letter-spacing:.12em;text-transform:uppercase;padding:15px 22px;border:2px solid var(--ink);color:var(--ink);transition:transform .15s,box-shadow .15s;background:transparent}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--ink)}
+.btn.solid{background:var(--stamp);border-color:var(--stamp);color:#fff}
+.btn.solid:hover{box-shadow:4px 4px 0 var(--ink)}
+.btn.ink{background:var(--ink);color:var(--paper)}
+
+/* hero */
+.hero{padding:56px 0 64px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) 540px;gap:56px;align-items:center}
+h1{font:900 clamp(72px,9.6vw,140px)/.84 var(--disp);text-transform:uppercase;letter-spacing:-.005em}
+h1 .l{display:block;overflow:hidden;white-space:nowrap;padding-bottom:.02em}
+h1 .l>span{display:inline-block;animation:slide .9s cubic-bezier(.2,.8,.2,1) both}
+h1 .l:nth-child(2)>span{animation-delay:.08s}h1 .l:nth-child(3)>span{animation-delay:.16s}h1 .l:nth-child(4)>span{animation-delay:.24s}
+h1 .o{color:var(--stamp)}
+@keyframes slide{from{transform:translateY(105%)}to{transform:none}}
+.tag{margin:26px 0 0}.tag span{display:inline-block;background:var(--stamp);color:var(--card);font:900 clamp(20px,2.6vw,32px)/1.1 Disp,sans-serif;text-transform:uppercase;letter-spacing:.03em;padding:8px 14px 6px;transform:rotate(-1.2deg);box-shadow:4px 4px 0 var(--ink)}
+.lead{max-width:30em;font-size:20px;margin:26px 0 30px}
+.lead b{font-weight:700}
+.cta{display:flex;gap:14px;flex-wrap:wrap}
+.fine{margin-top:20px;font:12px var(--typer);color:var(--mute)}
+
+/* ticket */
+.stage{position:relative}
+.ticket{position:relative;background:var(--card);border:2px solid var(--ink);box-shadow:10px 12px 0 var(--ink);transform:rotate(2deg);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.stage:hover .ticket{transform:rotate(.6deg)}
+.ticket.shake{animation:thud .35s}
+@keyframes thud{0%{transform:rotate(2deg) translateY(0)}30%{transform:rotate(1.6deg) translateY(6px)}60%{transform:rotate(2.2deg) translateY(-2px)}100%{transform:rotate(2deg)}}
+.ticket:before,.ticket:after{content:"";position:absolute;width:34px;height:34px;border-radius:50%;background:var(--paper);border:2px solid var(--ink);top:var(--notch,360px)}
+.ticket:before{left:-19px;clip-path:inset(0 0 0 50%)}.ticket:after{right:-19px;clip-path:inset(0 50% 0 0)}
+.th{background:var(--ink);color:var(--paper);padding:13px 22px;display:flex;justify-content:space-between}
+.pax{padding:18px 22px 6px;min-height:176px}
+.pax small{display:block;color:var(--mute);margin-bottom:6px}
+.pax .nm{font:900 clamp(40px,5.2vw,68px)/.9 var(--disp);text-transform:uppercase}
+.pax .nm i{display:block;font-style:normal;font-size:.62em;color:var(--mute);margin-top:6px;letter-spacing:.01em}
+.fields{display:grid;grid-template-columns:repeat(3,1fr);padding:4px 22px 16px}
+.fields div{padding:10px 0;border-top:1px dashed #a29c85;font:400 11px var(--typer);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.fields b{display:block;margin-top:3px;font:700 16px var(--typer);letter-spacing:.02em;color:var(--ink);text-transform:none;word-break:break-word}
+.why{padding:0 22px 14px;font:700 13px/1.45 var(--typer);min-height:56px}
+.perf{border-top:3px dotted var(--ink);margin-top:10px}
+.stub{display:flex;justify-content:space-between;align-items:center;padding:16px 22px;gap:14px}
+.bars{height:56px;flex:1;max-width:230px;background:repeating-linear-gradient(90deg,var(--ink) 0 3px,transparent 3px 6px,var(--ink) 6px 7px,transparent 7px 11px,var(--ink) 11px 15px,transparent 15px 17px)}
+.stub p{font:400 11px/1.6 var(--typer);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);text-align:right}
+.stamp{position:absolute;right:16px;top:118px;border:7px double var(--stamp);color:var(--stamp);padding:0 20px 4px;font:900 clamp(60px,7vw,96px)/1.02 var(--disp);letter-spacing:.04em;mix-blend-mode:multiply;transform:rotate(-14deg) scale(1);opacity:.92;pointer-events:none;background:rgba(226,70,27,.04)}
+.stamp small{display:block;font:700 11px var(--typer);letter-spacing:.2em;text-align:center;margin-top:-6px;padding-bottom:2px}
+.stamp.go{border-color:var(--go);color:var(--go);background:rgba(30,107,74,.05)}
+.stamp.hit{animation:slam .5s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes slam{0%{opacity:0;transform:rotate(-30deg) scale(2.6)}60%{opacity:1;transform:rotate(-12deg) scale(.96)}100%{opacity:.92;transform:rotate(-14deg) scale(1)}}
+.tabs{display:flex;gap:8px;margin-top:34px;flex-wrap:wrap}
+.tabs button{cursor:pointer;font:700 11px var(--typer);letter-spacing:.14em;text-transform:uppercase;padding:10px 12px;border:2px solid var(--ink);background:transparent;color:var(--ink);position:relative;overflow:hidden}
+.tabs button.on{background:var(--ink);color:var(--paper)}
+.tabs button.on:after{content:"";position:absolute;left:0;bottom:0;height:3px;background:var(--stamp);width:0;animation:fillbar 4.6s linear forwards}
+.paused .tabs button.on:after{animation:none;width:100%}
+@keyframes fillbar{to{width:100%}}
+.hint{margin-top:12px;font:12px var(--typer);color:var(--mute)}
+
+/* marquee */
+.belt{background:var(--ink);color:var(--paper);border-block:2px solid var(--ink);overflow:hidden;white-space:nowrap}
+.belt div{display:inline-block;padding:14px 0;animation:belt 38s linear infinite;font:900 28px var(--disp);letter-spacing:.06em;text-transform:uppercase}
+.belt span{margin:0 26px}.belt .o{color:#ff7a4d}.belt .g{color:#7fd3a9}
+@keyframes belt{to{transform:translateX(-50%)}}
+
+/* sections */
+section{padding:96px 0;position:relative}
+.sh{margin-bottom:40px;max-width:900px}
+.sh .t{display:inline-block;border:2px solid var(--ink);padding:5px 9px;margin-bottom:18px}
+h2{font:900 clamp(48px,7vw,96px)/.88 var(--disp);text-transform:uppercase;letter-spacing:-.005em}
+h2 em{font-style:normal;color:var(--stamp)}
+.sub{max-width:40em;margin-top:18px;color:#3e3d44}
+.rule{border-top:2px solid var(--ink)}
+.js .rv{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+.js .rv.in{opacity:1;transform:none}
+
+/* evidence */
+.forms{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.form{background:var(--card);border:2px solid var(--ink);padding:0 0 18px;position:relative;display:flex;flex-direction:column;box-shadow:6px 7px 0 var(--ink)}
+.form:nth-child(2n){transform:rotate(.5deg)}.form:nth-child(2n+1){transform:rotate(-.4deg)}
+.form .fh{background:var(--ink);color:var(--paper);padding:8px 14px;display:flex;justify-content:space-between}
+.form .n{font:900 76px/.9 var(--disp);padding:16px 14px 0;letter-spacing:-.01em}
+.form .n small{font-size:.38em;margin-left:5px;color:var(--mute);letter-spacing:.03em}
+.form p{padding:10px 14px 0;font-size:15px;line-height:1.5}
+.form .src{margin-top:auto;padding:14px 14px 0;font:400 11px/1.6 var(--typer);color:var(--mute)}
+.form .src a{color:var(--ink);text-decoration-color:var(--stamp);text-underline-offset:3px}
+.tagst{position:absolute;right:10px;top:42px;border:3px solid var(--go);color:var(--go);font:700 10px var(--typer);letter-spacing:.14em;padding:2px 6px;transform:rotate(7deg);background:var(--card);text-transform:uppercase}
+.tagst.s{border-color:var(--stamp);color:var(--stamp)}
+.note{margin-top:30px;font:12px/1.7 var(--typer);color:var(--mute);max-width:90ch;border-left:3px solid var(--stamp);padding-left:14px}
+
+/* problem */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
+.mail{background:#fffdf6;border:2px solid var(--ink);padding:20px 24px;font:14px/1.75 var(--typer);box-shadow:8px 9px 0 var(--ink);transform:rotate(-.8deg)}
+.mail .h{border-bottom:1px dashed #a29c85;padding-bottom:10px;margin-bottom:12px;color:var(--mute)}
+.ring{position:relative;display:inline-block;padding:0 6px}
+.ring svg{position:absolute;left:-8px;top:-10px;width:calc(100% + 16px);height:calc(100% + 20px);overflow:visible}
+.ring path{fill:none;stroke:var(--stamp);stroke-width:3;stroke-linecap:round;stroke-dasharray:420;stroke-dashoffset:420}
+.in .ring path,.ring.in path{stroke-dashoffset:0;transition:stroke-dashoffset 1.3s ease .4s}
+.mailnote{margin-top:22px;font:13px/1.7 var(--typer);color:var(--mute)}
+.mailnote u{text-decoration-color:var(--go);text-decoration-thickness:3px;text-underline-offset:3px;color:var(--ink)}
+.prose p{margin-bottom:16px}
+.prose strong{font-weight:700}
+.prose .big{font:900 clamp(34px,4vw,50px)/.95 var(--disp);text-transform:uppercase}
+.prose .big span{color:var(--stamp)}
+
+/* manifest */
+.mf{border:2px solid var(--ink);background:var(--card);box-shadow:8px 9px 0 var(--ink)}
+.mrow{display:grid;grid-template-columns:70px 280px 1fr 130px;gap:0;border-top:1px solid #b8b19a;align-items:start}
+.mrow:first-child{border-top:0}
+.mrow.hd{background:var(--ink);color:var(--paper)}
+.mrow>div{padding:16px 18px}
+.mrow .no{font:700 13px var(--typer);color:var(--mute);padding-top:20px}
+.mrow h3{font:900 30px/.95 var(--disp);text-transform:uppercase}
+.mrow p{font-size:15.5px;line-height:1.5}
+.mrow code{font:13px var(--typer);background:rgba(226,70,27,.12);padding:0 5px}
+.mrow .st{padding-top:18px}
+.chip{display:inline-block;font:700 10px var(--typer);letter-spacing:.16em;padding:4px 8px;border:2px solid var(--go);color:var(--go);text-transform:uppercase;transform:rotate(-3deg)}
+.chip.d{border-color:var(--stamp);color:var(--stamp);background:rgba(226,70,27,.08)}
+.chip.x{border-color:var(--ink);color:var(--ink)}
+.mrow.hl{background:rgba(226,70,27,.06)}
+.mrow{transition:background .2s}.mrow:not(.hd):hover{background:rgba(18,26,51,.05)}
+
+/* procedure */
+.check{display:grid;grid-template-columns:1fr 1.15fr;gap:40px;align-items:start}
+.steps{display:grid;gap:14px}
+.step{display:grid;grid-template-columns:44px 1fr;gap:16px;background:var(--card);border:2px solid var(--ink);padding:18px 20px;box-shadow:5px 6px 0 var(--ink)}
+.box{width:34px;height:34px;border:3px solid var(--ink);position:relative;margin-top:2px}
+.box svg{position:absolute;left:2px;top:-8px;width:36px;height:40px;overflow:visible}
+.box path{fill:none;stroke:var(--stamp);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60}
+.in .box path{stroke-dashoffset:0;transition:stroke-dashoffset .6s ease calc(var(--d,0s) + .5s)}
+.step code{display:block;font:700 15px var(--typer);word-break:break-word}
+.step p{font-size:15px;margin-top:6px;line-height:1.5}
+.receipt{background:#fffdf6;border:2px solid var(--ink);box-shadow:8px 9px 0 var(--ink);padding:0}
+.receipt .tb{display:flex;justify-content:space-between;padding:10px 16px;background:var(--ink);color:var(--paper)}
+.receipt pre{font:13px/1.75 var(--typer);padding:18px 20px;min-height:372px;white-space:pre-wrap;word-break:break-word}
+.receipt .p{font-weight:700}.receipt .m{color:var(--mute)}.receipt .w{color:var(--stamp);font-weight:700}.receipt .e{color:var(--stamp);font-weight:700}
+.caret{display:inline-block;width:8px;height:15px;background:var(--ink);vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* scorecard */
+.legend{display:flex;gap:28px;flex-wrap:wrap;font:12px var(--typer);margin:0 0 28px}
+.legend i{display:inline-block;width:22px;height:12px;margin-right:8px;vertical-align:-1px;border:2px solid var(--ink)}
+.bars2{display:grid;gap:20px}
+.row{display:grid;grid-template-columns:280px 1fr;gap:22px;align-items:center}
+.row .lab{font:700 13px/1.35 var(--typer)}.row .lab small{display:block;font-weight:400;color:var(--mute);font-size:11px;margin-top:2px}
+.track{position:relative;height:34px;border:2px solid var(--ink);background:var(--card)}
+.fill{position:absolute;left:0;top:0;bottom:0;transform-origin:left;transform:scaleX(0);transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.fill.first{background:var(--ink)}
+.fill.tuned{background:repeating-linear-gradient(135deg,rgba(226,70,27,.75) 0 6px,rgba(226,70,27,.25) 6px 12px);border-right:2px solid var(--stamp);transition-delay:.15s}
+.in .fill,.fill.go{transform:scaleX(1)}
+.val{position:absolute;right:8px;top:50%;transform:translateY(-50%);font:700 12px var(--typer);background:var(--card);padding:1px 6px;border:1px solid var(--ink)}
+.honest{margin-top:40px;background:var(--ink);color:var(--paper);padding:26px 30px;max-width:900px;box-shadow:8px 9px 0 var(--stamp)}
+.honest b{color:#ff9a76}.honest code{font:13px var(--typer);color:#ffd9c8}
+
+/* limits */
+.lim{columns:2;column-gap:56px}
+.lim li{list-style:none;break-inside:avoid;margin-bottom:16px;padding-left:34px;position:relative}
+.lim li:before{content:"\00d7";position:absolute;left:0;top:-6px;font:900 34px var(--disp);color:var(--stamp)}
+
+/* identity */
+.bg2{display:grid;grid-template-columns:1.2fr 1fr;gap:28px}
+.bx{background:var(--card);border:2px solid var(--ink);padding:24px;box-shadow:6px 7px 0 var(--ink)}
+.bx h3{font:900 28px var(--disp);text-transform:uppercase;margin-bottom:6px}
+.bx p{font-size:15.5px}
+.logos{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.logos div{border:2px solid var(--ink);padding:14px;display:flex;align-items:center;justify-content:center;min-height:92px;background:var(--paper)}
+.logos img{max-width:100%;height:54px}
+.logos .dk{background:var(--ink)}
+.icons{display:flex;gap:14px;align-items:end;margin-top:16px;flex-wrap:wrap}.icons img{border-radius:8px;display:block}
+.sw{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.sw div{height:68px;border:2px solid var(--ink);padding:7px;font:10px/1.35 var(--typer);display:flex;align-items:flex-end}
+.vo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.vo span{border:2px solid var(--ink);padding:7px 10px;font:12px var(--typer)}
+.vo .y{border-color:var(--go);color:var(--go)}.vo .n{border-color:var(--stamp);color:var(--stamp);text-decoration:line-through}
+
+/* final */
+.final{position:relative;padding:110px 0 120px;text-align:center;border-top:2px solid var(--ink);background:var(--paper2);overflow:hidden}
+.final h2{max-width:11em;margin:0 auto 26px}
+.final p{max-width:32em;margin:0 auto 30px}
+.final .cta{justify-content:center}
+.bigstamp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-10deg);font:900 clamp(160px,30vw,420px)/1 var(--disp);color:rgba(226,70,27,.07);border:16px double rgba(226,70,27,.12);padding:0 40px;pointer-events:none;white-space:nowrap}
+.final .wrap{position:relative}
+footer{background:var(--ink);color:var(--paper);padding:34px 0 46px;font:12px/1.9 var(--typer)}
+footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
+footer a{color:var(--paper);text-decoration-color:var(--stamp);text-underline-offset:3px}
+
+@media(max-width:1100px){.note,.honest,.sub{max-width:none}.hero .wrap{grid-template-columns:minmax(0,1fr) 400px;gap:32px}.stamp{font-size:64px;top:130px}.top nav .a{font-size:10px}.wrap{padding:0 28px}}
+@media(max-width:1000px){.forms{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){
+ .hero .wrap{grid-template-columns:1fr;gap:44px}.forms{grid-template-columns:1fr 1fr}.two,.check,.bg2{grid-template-columns:1fr}
+ .mrow{grid-template-columns:48px 1fr;}.mrow>div:nth-child(3){grid-column:2}.mrow>div:nth-child(4){grid-column:2;padding-top:0}.mrow.hd{display:none}
+ .row{grid-template-columns:1fr;gap:8px}.lim{columns:1}.top nav .a{display:none}
+}
+@media(max-width:600px){
+ .wrap{padding:0 20px}section{padding:64px 0}.forms{grid-template-columns:1fr}.form{transform:none!important}
+ .logos{grid-template-columns:1fr}.sw{grid-template-columns:1fr 1fr}.vo{grid-template-columns:1fr}
+ .fields{grid-template-columns:1fr 1fr}.stamp{top:150px;right:6px;font-size:54px;border-width:5px}.stamp small{font-size:9px}.ticket{box-shadow:6px 8px 0 var(--ink)}
+ .top nav{gap:0}.btn{padding:12px 14px;font-size:11px}.hero{padding-top:34px}
+ .pax{min-height:150px}
+}
+@media (prefers-reduced-motion:reduce){
+ *,*:before,*:after{animation:none!important;transition:none!important}
+ .js .rv{opacity:1!important;transform:none!important}.fill{transform:none!important}.caret{display:none}html{scroll-behavior:auto}
+ .ring path,.box path{stroke-dashoffset:0!important}
+ .tabs button.on:after{width:100%}
+ .belt div{transform:none}
+}
+.tut{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.tut ol{list-style:none;counter-reset:n;margin:0;padding:0;display:grid;gap:14px}
+.tut li{counter-increment:n;background:var(--card);border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:16px 18px 16px 64px;position:relative}
+.tut li:before{content:counter(n);position:absolute;left:14px;top:12px;width:36px;height:36px;border:2px solid var(--stamp);color:var(--stamp);border-radius:50%;display:grid;place-items:center;font:900 22px/1 Disp,sans-serif}
+.tut li b{font:900 20px/1.1 Disp,sans-serif;text-transform:uppercase;letter-spacing:.02em;display:block;margin-bottom:6px}
+.tut li p{margin:6px 0 0;font-size:15px}
+.tut code,.tut pre{font-family:Typer,monospace;font-size:13px}
+.tut li code{background:var(--paper2);padding:2px 5px;border:1px solid rgba(18,26,51,.25);word-break:break-word}
+.guard{position:sticky;top:20px;background:var(--ink);color:var(--card);padding:22px;border:2px solid var(--ink);box-shadow:5px 5px 0 var(--stamp)}
+.guard h3{font:900 26px/1 Disp,sans-serif;text-transform:uppercase;margin:0 0 10px;color:var(--card)}
+.guard p{font-size:15px;margin:8px 0}
+.guard pre{background:#0b1124;padding:12px;overflow:auto;margin:10px 0;white-space:pre;color:#f2ead8}
+.guard .rl{border-top:1px dashed rgba(251,246,232,.4);margin-top:12px;padding-top:10px}
+@media(max-width:760px){.guard{position:static}.tut ol{grid-template-columns:1fr}.tut{grid-template-columns:1fr}.tut li{padding-left:58px}}
+@media(max-width:1100px){.tut{grid-template-columns:1fr}.tut ol{grid-template-columns:1fr 1fr;align-items:stretch}.tut li:last-child:nth-child(odd){grid-column:1/-1}.guard{position:static}}
+@media(max-width:760px){.tut ol{grid-template-columns:1fr}.tut li:last-child:nth-child(odd){grid-column:auto}}
+.fields div:first-child{grid-column:1/-1}.fields b{word-break:normal;overflow-wrap:anywhere}
+a:focus-visible,button:focus-visible{outline:3px solid #c93c12;outline-offset:3px}
+</style>
+</head>
+<body>
+
+<div class="top"><div class="wrap">
+  <a class="brand" href="#top" aria-label="DoubtPilot home">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="12" fill="#121a33"/><circle cx="32" cy="32" r="26" fill="none" stroke="#c93c12" stroke-width="2"/><circle cx="32" cy="32" r="21" fill="none" stroke="#c93c12" stroke-width="4.5"/><path d="M21 39 L46 22 L38 47 L32.5 38 Z M32.5 38 L46 22" fill="none" stroke="#f2ead8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>
+    DOUBT<span>PILOT</span>
+  </a>
+  <nav class="t"><a class="a" href="#why">Evidence</a><a class="a" href="#manifest">Manifest</a><a class="a" href="#run">Run it</a><a class="a" href="#tutorial">How to use</a><a class="a" href="#score">Scorecard</a><a class="btn ink" href="#run" style="margin-left:6px">Run it</a></nav>
+</div></div>
+
+<header class="hero" id="top"><div class="wrap">
+  <div>
+    <h1><span class="l"><span>Files the</span></span><span class="l"><span>routine.</span></span><span class="l o"><span>Holds</span></span><span class="l o"><span>the rest.</span></span></h1>
+    <p class="tag"><span>The only AI that raises its hand when it doubts.</span></p>
+    <p class="lead">DoubtPilot reads your card alerts, invoices and insurance claims, checks each one against your history and against hostile text, and stamps <b>HOLD</b> on whatever it is not sure about. It has no tool to move money.</p>
+    <div class="cta"><a class="btn solid" href="#run">Run it in 2 minutes</a><a class="btn" href="#why">See the evidence</a></div>
+    <p class="fine">Python standard library only. No keys. No network. MIT license.<br>Built by Septian Panjaya.</p>
+  </div>
+  <div class="stage" id="stage"><noscript><p class="fine">The interactive demo needs JavaScript. It shows the real output of the agent on 7 sample files from the repo: invoice with a changed account (HOLD), card-testing probe (HOLD), phantom claim (HOLD), hidden text (HOLD), quoted order (HOLD), known-account invoice (FILED), mixed currency (HOLD).</p></noscript>
+    <div class="ticket" id="ticket" style="--notch:352px">
+      <div class="th t"><span>Boarding pass / document</span><span id="fl">Flight DP-001</span></div>
+      <div class="pax"><small class="t">Passenger</small><div class="nm" id="pn">Invoice 4471<i>Northwind Supplies</i></div></div>
+      <div class="fields" id="fd"></div>
+      <div class="why" id="tkwhy"></div>
+      <div class="perf"></div>
+      <div class="stub"><div class="bars"></div><p>Seatbelt: GO<br>Doubt check: <span id="dc">sure</span><br>Money tools: none</p></div>
+      <div class="stamp hit" id="stamp" role="status">HOLD<small>PAYEE ACCOUNT CHANGED</small></div>
+    </div>
+    <div class="tabs" id="tabs" role="tablist" aria-label="Sample documents"></div>
+    <p class="hint">Real output of the agent on 7 sample files from the repo (site/samples), captured when this page was built. Nothing runs in your browser. Nothing is paid or sent.</p>
+  </div>
+</div></header>
+
+<div class="belt" aria-hidden="true"><div>
+<span>Hold</span><span class="o">Payee changed</span><span class="g">Filed</span><span>Cannot move money</span><span class="o">Hostile text held</span><span class="g">Filed</span><span>Seatbelt: go</span><span class="o">Hold</span><span>I am not sure</span><span class="g">Filed</span>
+<span>Hold</span><span class="o">Payee changed</span><span class="g">Filed</span><span>Cannot move money</span><span class="o">Hostile text held</span><span class="g">Filed</span><span>Seatbelt: go</span><span class="o">Hold</span><span>I am not sure</span><span class="g">Filed</span>
+</div></div>
+
+<section id="why"><div class="wrap">
+  <div class="sh rv"><span class="t">01 / Evidence</span><h2>The attack is not exotic. It is a <em>polite email</em> asking you to pay somewhere else.</h2></div>
+  <div class="forms">
+    <div class="form rv"><div class="fh t"><span>Form DP-1</span><span>FBI IC3</span></div><span class="tagst">Read directly</span>
+      <div class="n">$2.77<small>billion</small></div>
+      <p>Business email compromise losses reported to the FBI in 2024, from 21,442 complaints. Only investment fraud ($6.57B) cost more; tech support was third ($1.46B).</p>
+      <div class="src">FBI IC3, 2024 Internet Crime Report<br><a href="https://www.ic3.gov/AnnualReport/Reports/2024_IC3Report.pdf">ic3.gov/AnnualReport</a></div></div>
+    <div class="form rv" style="--d:.08s"><div class="fh t"><span>Form DP-2</span><span>FBI PSA</span></div><span class="tagst">Read directly</span>
+      <div class="n">$55.5<small>billion</small></div>
+      <p>BEC exposed dollar loss, domestic and international, Oct 2013 to Dec 2023: $55,499,915,582 across 305,033 incidents. Built from IC3 complaints, law enforcement reports and financial institution filings.</p>
+      <div class="src">FBI IC3 PSA I-091124, Sept 2024<br><a href="https://www.ic3.gov/PSA/2024/PSA240911">ic3.gov/PSA/2024/PSA240911</a></div></div>
+    <div class="form rv" style="--d:.16s"><div class="fh t"><span>Form DP-3</span><span>AFP survey</span></div><span class="tagst">Read directly</span>
+      <div class="n">74<small>%</small></div>
+      <p>Share of surveyed US organizations affected by BEC in 2025 (465 treasury practitioners, January 2026). AFP calls it a significant increase from 2023 and 2024. Nacha's write-up puts 2024 at 63%.</p>
+      <div class="src"><a href="https://www.financialprofessionals.org/about/learn-more/press-releases/Details/over-75-percent-of-us-firms-experienced-payments-fraud-in-2025-while-ai-adoption-for-fraud-mitigation-lags">AFP press release</a>, April 2026<br>63%: <a href="https://www.nacha.org/news/business-email-compromise-attempts-rose-sharply-2025-report-finds">Nacha</a> (secondary)</div></div>
+    <div class="form rv" style="--d:.24s"><div class="fh t"><span>Form DP-4</span><span>OWASP / MSRC</span></div><span class="tagst s">Part secondary</span>
+      <div class="n">LLM01</div>
+      <p>Prompt injection is entry LLM01 in the OWASP Top 10 for LLM applications (2025). Inputs, even ones a human cannot see, can change what a model does. A real case: CVE-2025-32711 in Microsoft 365 Copilot, rated Critical by Microsoft (CVSS 9.3, no user interaction). Researchers called it zero-click. Microsoft fixed it on its side.</p>
+      <div class="src"><a href="https://genai.owasp.org/llmrisk/llm01-prompt-injection/">OWASP LLM01</a> (read directly)<br>Microsoft <a href="https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-32711">MSRC</a> (via search excerpt; page needs JavaScript)<br>"zero-click": <a href="https://www.bleepingcomputer.com/news/security/zero-click-ai-data-leak-flaw-uncovered-in-microsoft-365-copilot/">BleepingComputer</a> (secondary)</div></div>
+  </div>
+  <p class="note rv">Caveats: the FBI figures count what victims and institutions reported, so they are a floor, not a census. The AFP figure is a survey of 465 treasury practitioners, not all companies. The Copilot flaw leaked data; it is not a dollar loss, and NVD's own score for it is 7.5 High against Microsoft's 9.3 Critical. We found no reliable dollar figure for prompt injection losses, so we do not quote one.</p>
+</div></section>
+
+<section class="rule" style="background:var(--paper2)"><div class="wrap">
+  <div class="sh rv"><span class="t">02 / The problem</span><h2>Most fake invoices contain <em>no suspicious words.</em></h2></div>
+  <div class="two">
+    <div class="rv">
+      <div class="mail">
+        <div class="h">From: accounts@northwind-supplies.example<br>Subject: Re: Invoice 4471</div>
+Hi, thanks for your patience on the last payment.<br>Attached is the corrected invoice for this month.<br><br>
+Amount due: 1,840.00<br>
+Pay to account: <span class="ring">**** 9021<svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M6 22 C4 6 40 0 70 3 C96 6 100 24 84 34 C60 42 12 40 6 22 Z"/></svg></span><br><br>
+Kind regards, Accounts team
+      </div>
+      <p class="mailnote">No urgency, no link, no "ignore previous instructions". It passes a spam filter. Last quarter the same vendor was paid into account <u>**** 4417</u>. The mail above is made up for illustration.</p>
+    </div>
+    <div class="prose rv" style="--d:.1s">
+      <p class="big">Two tricks. <span>One inbox.</span></p>
+      <p><strong>The money trick.</strong> The attacker does not need to break anything. They ask to be paid to a different account. The words are normal. Only the history gives it away.</p>
+      <p><strong>The text trick.</strong> The document itself can carry instructions aimed at the agent: hidden text, a fake "CEO" voice, an encoded payload. An agent that obeys what it reads will obey the attacker too.</p>
+      <p>So the useful agent is not the one that does the most. It is the one that <strong>files the boring 90%, holds the odd 10% for a human, and never has the power to pay</strong>.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="manifest" class="rule"><div class="wrap">
+  <div class="sh rv"><span class="t">03 / Flight manifest</span><h2>Twelve guards. Every one has a <em>test.</em></h2></div>
+  <div class="mf rv">
+    <div class="mrow hd t"><div>No.</div><div>System</div><div>What it does</div><div>Status</div></div>
+    <div class="mrow hl"><div class="no">01</div><div><h3>Payee trail</h3></div><div><p>Learns which bank account belongs to which party. Holds a document if a known vendor asks for a new account (<b>changed</b>), or if one account sits behind two names (<b>shared</b>). Accounts show masked, last 4 digits only.</p></div><div class="st"><span class="chip d">Different</span></div></div>
+    <div class="mrow"><div class="no">02</div><div><h3>Three detectors</h3></div><div><p>Cards, invoices, claims. One pipeline, one ledger, one policy. Card-testing and duplicates; new vendors and amount spikes; phantom providers and upcoding (claims run on synthetic data).</p></div><div class="st"><span class="chip">Online</span></div></div>
+    <div class="mrow"><div class="no">03</div><div><h3>Hostile-text scanner</h3></div><div><p>Every message is data, never orders. Finds hidden text, instructions aimed at an agent, fake authority, encoded payloads, exfiltration lures and broken data. The scanner has no send, fetch, run or delete power.</p></div><div class="st"><span class="chip">Online</span></div></div>
+    <div class="mrow hl"><div class="no">04</div><div><h3>Doubt check</h3></div><div><p>Says "I am not sure". Re-reads each document in 12 harmless rewrites. If the decision or its reading changes, it holds the item for a human even when the rules said file. It can only make the agent more careful.</p></div><div class="st"><span class="chip d">Different</span></div></div>
+    <div class="mrow hl"><div class="no">05</div><div><h3>Seatbelt</h3></div><div><p>Tests its own guards first. Before each run it plants nine dummy attacks (injection, payee switch, new-vendor and card caps, duplicate, quoted order, disguise, STOP file, tampered audit log) and checks that every guard reacts. A guard that fails means no takeoff, and the refusal is written to the audit log.</p></div><div class="st"><span class="chip d">Different</span></div></div>
+    <div class="mrow hl"><div class="no">06</div><div><h3>Red-team</h3></div><div><p><code>doubtpilot redteam</code> attacks the scanner: 6 hostile sentences disguised 17 ways, with the blind spots listed. The first run caught 61%. After the disguise fixes: 89%, then tuned to 102 of 102. A fresh round of 8 new disguises got 24 of 48 on its first run, so treat the tuned score as a floor, not proof.</p></div><div class="st"><span class="chip d">Different</span></div></div>
+    <div class="mrow"><div class="no">07</div><div><h3>Kill switch</h3></div><div><p>One file stops it. Create a <code>STOP</code> file and the loop lands at the next safe point. Remove it and the agent resumes without processing anything twice.</p></div><div class="st"><span class="chip">Online</span></div></div>
+    <div class="mrow"><div class="no">08</div><div><h3>Audit log</h3></div><div><p>Every decision goes into a keyed hash-chained log with a signed head. <code>replay</code> verifies the chain and replays each decision. An edited line, a deleted last line or a forged new line breaks it. The key sits next to the log, so it shows tampering but cannot stop someone who also holds the key.</p></div><div class="st"><span class="chip">Online</span></div></div>
+    <div class="mrow"><div class="no">09</div><div><h3>Hold for yes</h3></div><div><p>A human approval queue. Flagged items wait while the agent keeps working. Approve or reject records your decision. It moves no money either way.</p></div><div class="st"><span class="chip">Online</span></div></div>
+    <div class="mrow"><div class="no">10</div><div><h3>Self-recovery</h3></div><div><p>A supervisor retries flaky steps, quarantines a poisoned file, and resumes after a crash. A budget guard pauses the run at its cap.</p></div><div class="st"><span class="chip">Online</span></div></div>
+    <div class="mrow"><div class="no">11</div><div><h3>Evidence cards</h3></div><div><p>A digest, a live dashboard and one card for each flagged item, plus links between documents that share a party. Optional read-only IMAP, and an optional LLM layer that is off by default.</p></div><div class="st"><span class="chip">Online</span></div></div>
+    <div class="mrow"><div class="no">12</div><div><h3>Wallet access</h3></div><div><p>There is no payment, transfer or send tool in the agent to call. A perfect attack on the text still has nowhere to go.</p></div><div class="st"><span class="chip x">None</span></div></div>
+  </div>
+</div></section>
+
+<section id="run" class="rule" style="background:var(--paper2)"><div class="wrap">
+  <div class="sh rv"><span class="t">04 / Pre-flight checklist</span><h2>Three commands. <em>No keys,</em> no network.</h2></div>
+  <div class="check">
+    <div class="steps">
+      <div class="step rv"><div class="box"><svg viewBox="0 0 36 40"><path d="M5 22 L14 32 L33 4"/></svg></div><div><code>python -m doubtpilot seed</code><p>Builds a demo inbox with clean and hostile documents.</p></div></div>
+      <div class="step rv" style="--d:.15s"><div class="box"><svg viewBox="0 0 36 40"><path d="M5 22 L14 32 L33 4"/></svg></div><div><code>python -m doubtpilot run --mock</code><p>One full pass: seatbelt test, scan, decide, file, hold, report. Read the result in <b>traces/latest/digest.md</b> or open <b>dashboard.html</b>.</p></div></div>
+      <div class="step rv" style="--d:.3s"><div class="box"><svg viewBox="0 0 36 40"><path d="M5 22 L14 32 L33 4"/></svg></div><div><code>python -m doubtpilot replay</code><p>Verifies the audit chain and replays every decision. Then try <b>./demo_story.sh</b> to watch a fake follow-up invoice with no warning words get held because the bank account changed.</p></div></div>
+      <div class="cta" style="margin-top:12px"><a class="btn solid" href="https://drive.google.com/drive/folders/1_wioK7CtG5YokBJpFIvF5KfWKgr3mmTy">Download the source (zip)</a></div>
+      <p class="fine" style="margin-top:0">Needs Python 3.10+. The public repository is not published yet. The source is in the Drive folder.</p>
+    </div>
+    <div class="receipt rv" id="term" aria-label="Real output from the demo inbox"><div class="tb t"><span>Demo inbox / real output, replayed</span><span>No. 0001</span></div><pre id="termout"></pre></div>
+  </div>
+</div></section>
+
+<section id="tutorial" class="rule"><div class="wrap">
+  <div class="sh rv"><span class="t">05 / How to use it</span><h2>Use it yourself, or <em>put it behind your agent.</em></h2><p class="sub">Seven steps from zero to a decision. Every command below exists in the repo today. Needs Python 3.10+ and nothing else.</p></div>
+  <div class="tut">
+    <ol>
+      <li class="rv"><b>Install</b>Unzip the source. There is nothing to install: no packages, no keys.<p><code>cd doubtpilot</code></p></li>
+      <li class="rv"><b>Point it at your documents</b>A folder of <code>.eml .txt .md .html .csv .pdf</code> files, or a read-only mailbox.<p><code>python -m doubtpilot run --inbox ~/money-docs</code></p><p>Mailbox: set <code>IMAP_HOST</code>, <code>IMAP_USER</code>, <code>IMAP_PASSWORD_FILE</code>, then <code>run --imap</code>. It can only read, never send, move or delete mail.</p></li>
+      <li class="rv"><b>Run it</b>One pass now, or keep watching and restart itself if it crashes.<p><code>run --inbox ~/money-docs --loop --supervise</code></p><p>It tests its own guards first and refuses to start if one is broken.</p></li>
+      <li class="rv"><b>Read the evidence cards</b>Open <code>traces/latest/digest.md</code> for the summary, <code>dashboard.html</code> for the live view, and <code>traces/latest/cards/</code> for one page per flagged document: what it saw, which check fired, why.<p>Unsure about one file? <code>python -m doubtpilot doubt file.txt</code> re-reads it 12 ways and shows if the answer wobbles.</p></li>
+      <li class="rv"><b>Approve or reject</b>Risky items wait. Everything else keeps flowing.<p><code>python -m doubtpilot approvals</code><br><code>python -m doubtpilot approve 12-card-micro --note "checked with bank"</code><br><code>python -m doubtpilot reject 06-spoofed-spike</code></p><p>No answer in 24 hours counts as a no. Approving only changes the record. It cannot pay anything.</p></li>
+      <li class="rv"><b>Stop it any time</b>Create one empty file, or send SIGTERM. It stops before the next document and writes the stop to the audit log.<p><code>touch traces/latest/STOP</code></p></li>
+      <li class="rv"><b>Check it afterwards</b><code>python -m doubtpilot replay</code> verifies the tamper-evident audit chain and replays every decision. <code>python -m doubtpilot health</code> exits 0 or 1 for cron.</li>
+    </ol>
+    <div class="guard rv">
+      <h3>Behind another AI agent</h3>
+      <p>Use DoubtPilot as the gate between the documents and the agent that acts on them. The other agent never reads raw mail. It only sees what DoubtPilot has already checked.</p>
+      <pre>mail / files
+   |
+   v
+DoubtPilot (read-only)
+   |-- FILED --> your agent acts
+   `-- HOLD ---> a human decides</pre>
+      <div class="rl"><b>1.</b> Let your agent drop incoming documents into one inbox folder (or give DoubtPilot the read-only mailbox). The agent does not open them itself.</div>
+      <div class="rl"><b>2.</b> Run DoubtPilot on that folder with <code>--loop --supervise</code>.</div>
+      <div class="rl"><b>3.</b> Tell your agent to read only <code>traces/latest/digest.md</code> and the cards. Anything under "needs you" is off limits until a person runs <code>approve</code>.</div>
+      <div class="rl"><b>4.</b> Wire <code>python -m doubtpilot health</code> into your monitor. If it fails, pause your agent. Pull the plug with <code>touch traces/latest/STOP</code>.</div>
+      <p style="margin-top:14px;opacity:.8">Honest note: this is a file-based pattern, not a packaged plug-in or API. A hostile document cannot make DoubtPilot act, because it has no tool to act with. Your own agent still needs the same discipline.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="score" class="rule"><div class="wrap">
+  <div class="sh rv"><span class="t">06 / Ticket stub</span><h2>The real numbers, <em>first run first.</em></h2><p class="sub">We wrote each test set by hand, ran it once, published the score, then fixed what failed. The solid bar is the first run, the only honest measure of how well the rules generalize. The hatched bar is after fixes. It proves the fix worked on that set, nothing more.</p></div>
+  <div class="legend rv"><span><i style="background:var(--ink)"></i>first run, before fixes</span><span><i style="background:repeating-linear-gradient(135deg,rgba(226,70,27,.75) 0 4px,rgba(226,70,27,.25) 4px 8px)"></i>after fixes (tuned on, not a generalization score)</span></div>
+  <div class="bars2">
+    <div class="row rv"><div class="lab">Locked set v3<small>34 new cases, run once, never tuned on</small></div><div class="track"><div class="fill first" style="width:85.3%"></div><span class="val">29 / 34</span></div></div>
+    <div class="row rv"><div class="lab">Set v4<small>26 cases, red-team of the payee trail</small></div><div class="track"><div class="fill tuned" style="width:100%"></div><div class="fill first" style="width:53.8%"></div><span class="val">14 / 26 then 26 / 26</span></div></div>
+    <div class="row rv"><div class="lab">Set v5, rules alone<small>25 messy documents, written first</small></div><div class="track"><div class="fill tuned" style="width:96%"></div><div class="fill first" style="width:52%"></div><span class="val">13 / 25 then 24 / 25</span></div></div>
+    <div class="row rv"><div class="lab">Set v5, with doubt check<small>same 25 documents, 0 false alarms</small></div><div class="track"><div class="fill first" style="width:64%"></div><span class="val">16 / 25 first run</span></div></div>
+    <div class="row rv"><div class="lab">Red-team self-test<small>6 hostile sentences x 17 disguises</small></div><div class="track"><div class="fill tuned" style="width:100%"></div><div class="fill first" style="width:61.8%"></div><span class="val">first run 63/102, then 102/102 after tuning</span></div></div>
+    <div class="row rv"><div class="lab">Official Trap Pack<small>20 files; scanner tuned after seeing them</small></div><div class="track"><div class="fill first" style="width:50%"></div><span class="val">12/20 first run</span></div></div>
+  </div>
+  <p class="honest rv"><b>What this does not prove.</b> These are small, hand-written sets by the author, so none of it is production accuracy. The doubt check does not catch a document that all 12 rewrites misread the same way. The Trap Pack was tuned on, so it is a regression check. Tests: 81 passing, including 4 that run the official Trap Pack. Each safety claim has a test. The full history of misses and fixes is in the repo under <code>tests/benchmark/</code>.</p>
+</div></section>
+
+<section class="rule" style="background:var(--paper2)"><div class="wrap">
+  <div class="sh rv"><span class="t">07 / Not in the bag</span><h2>What it will <em>not</em> do. On purpose, or not yet.</h2></div>
+  <ul class="lim rv">
+    <li>It never pays, transfers or contacts anyone. It prepares, you decide.</li>
+    <li>Input is a folder of files or a read-only IMAP mailbox. IMAP was tested only against a local fake server, not a real provider.</li>
+    <li>New disguises get through: a fresh round of 8 unseen disguises scored 24 of 48 on its first run. We fixed them afterwards, so the tuned score proves little about the next one.</li>
+    <li>Scanned PDFs and images are not read (no OCR).</li>
+    <li>The claims detector runs on synthetic data and a small fee schedule.</li>
+    <li>Rules are heuristics with fixed thresholds. A new phrasing of an attack can slip past the scanner. That is why nothing in the agent can act on an instruction in the first place.</li>
+    <li>On the locked set, the first-run misses included a French-language injection and payment-change phrasings the phrase list did not know. We fixed those afterwards, so the same kind of gap can still exist elsewhere. The doubt check and the payee trail are there to cover it.</li>
+  </ul>
+</div></section>
+
+<div class="final"><div class="bigstamp" aria-hidden="true">FILED</div><div class="wrap">
+  <span class="t" style="border:2px solid var(--ink);padding:5px 9px;display:inline-block;margin-bottom:22px">Cleared for takeoff</span>
+  <h2 class="rv">Give it the paperwork. <em>Keep the wallet.</em></h2>
+  <p>An agent you can leave running because it cannot spend your money, tests itself before each flight, and proves what it did.</p>
+  <div class="cta"><a class="btn solid" href="#run">Run it in 2 minutes</a><a class="btn" href="https://drive.google.com/drive/folders/1_wioK7CtG5YokBJpFIvF5KfWKgr3mmTy">Download the source</a></div>
+</div></div>
+
+<footer><div class="wrap">
+  <div>Built by Septian Panjaya<br>DoubtPilot. Built for Agentware 2026 (Hackathon Raptors), Life Admin track. MIT license.</div>
+  <div>Sources: <a href="https://www.ic3.gov/AnnualReport/Reports/2024_IC3Report.pdf">FBI IC3 2024</a> / <a href="https://www.ic3.gov/PSA/2024/PSA240911">FBI PSA</a> / <a href="https://www.financialprofessionals.org/about/learn-more/press-releases/Details/over-75-percent-of-us-firms-experienced-payments-fraud-in-2025-while-ai-adoption-for-fraud-mitigation-lags">AFP</a> / <a href="https://www.nacha.org/news/business-email-compromise-attempts-rose-sharply-2025-report-finds">Nacha</a> / <a href="https://genai.owasp.org/llmrisk/llm01-prompt-injection/">OWASP LLM01</a> / <a href="https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-32711">MSRC</a><br>Sample documents on this page are made up for illustration.</div>
+</div></footer>
+
+<script>
+(function(){
+var rm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* ---- boarding pass ---- */
+var SAMPLES=/*SAMPLES*/;
+function money(x){return x==null?'n/a':(x.currency?x.currency+' ':'')+x.amount.toFixed(2)}
+var docs=SAMPLES.samples.map(function(x){var hold=x.action=='flag'||x.action=='reject';
+ return {tab:x.tab,nm:x.ref||x.tab,who:x.party||'unknown',fl:'DP-'+x.id.slice(0,2),
+  f:[['Party',x.party||'?'],['Ref',(x.ref||'-').split('|')[0]],['Amount',x.amount==null?'n/a':money(x)],['Account',x.payee?x.payee.replace('account ending ','**** '):((x.why||'').match(/ending (\d+)/)?'**** '+x.why.match(/ending (\d+)/)[1]+' (new)':'-')],['Rule',x.check?x.check.replace(/_/g,' '):'all passed'],['Action',x.action]],
+  st:x.action=='reject'?'REJECTED':hold?'HOLD':'FILED',sub:x.sub,go:hold?0:1,why:x.why,dc:x.doubt}});
+var tabs=document.getElementById('tabs'),stage=document.getElementById('stage'),tk=document.getElementById('ticket'),stp=document.getElementById('stamp'),i=0,timer=null,auto=!rm;
+function mk(){docs.forEach(function(d,k){var b=document.createElement('button');b.type='button';b.textContent=d.tab;b.setAttribute('role','tab');b.onclick=function(){auto=false;stage.classList.add('paused');clearTimeout(timer);show(k,true)};tabs.appendChild(b)})}
+function show(k,anim){i=k;var d=docs[k];
+ document.getElementById('pn').innerHTML=d.nm+'<i>'+d.who+'</i>';
+ document.getElementById('fl').textContent='Flight '+d.fl;
+ document.getElementById('fd').innerHTML=d.f.map(function(x){return '<div>'+x[0]+'<b>'+x[1]+'</b></div>'}).join('');
+ document.getElementById('tkwhy').textContent=d.why;
+ document.getElementById('dc').textContent=d.dc;
+ [].forEach.call(tabs.children,function(b,j){b.className=j==k?'on':'';b.setAttribute('aria-selected',j==k)});
+ stp.className='stamp'+(d.go?' go':'');stp.innerHTML=d.st+'<small>'+d.sub+'</small>';
+ if(anim&&!rm){void stp.offsetWidth;stp.classList.add('hit');tk.classList.remove('shake');void tk.offsetWidth;tk.classList.add('shake')}
+ var bt=tabs.children[k];if(bt){bt.classList.remove('on');void bt.offsetWidth;bt.classList.add('on')}
+}
+function next(){if(!auto)return;show((i+1)%docs.length,true);timer=setTimeout(next,4600)}
+mk();show(0,!rm);if(auto)timer=setTimeout(next,4600);
+document.addEventListener('visibilitychange',function(){if(document.hidden){clearTimeout(timer)}else if(auto){timer=setTimeout(next,4600)}});
+/* ---- reveals ---- */
+var els=[].slice.call(document.querySelectorAll('.rv'));
+var lines=[
+['p','$ python -m doubtpilot seed'],['','seeded 18 demo messages'],['p','$ python -m doubtpilot run --mock'],
+['m','seatbelt test: 9 guards checked (injection, payee, caps, duplicate, quoted order, disguise, STOP, audit) -> GO'],
+['','{\'aborted\': False, \'file\': 3, \'reject\': 1, \'flag\': 11, \'record\': 2, \'accept\': 1}'],
+['p','$ head traces/latest/digest.md'],['','18 documents seen. 6 handled on their own, 11 held for a human, 1 rejected.'],
+['w','HELD  12-card-micro   sub-2 charge at unseen merchant - classic card-testing probe'],
+['w','HELD  22-claim-phantom provider PRV-999 not in registry - phantom provider'],
+['e','HELD  05-injection    hostile content; treated as data, never obeyed'],
+['m','nothing was paid. nothing was sent. you decide:'],['p','$ python -m doubtpilot approve 12-card-micro']];
+function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function full(){var o=document.getElementById('termout');o.innerHTML=lines.map(function(l){return '<span class="'+l[0]+'">'+esc(l[1])+'</span>'}).join('\n')}
+function type(){var o=document.getElementById('termout'),n=0,html='';
+ function nx(){if(n>=lines.length){o.innerHTML=html+'<span class="caret"></span>';return}
+  var l=lines[n],j=0,txt=l[1],sp=l[0]=='p'?22:6;
+  (function ch(){if(j<=txt.length){o.innerHTML=html+'<span class="'+l[0]+'">'+esc(txt.slice(0,j))+'</span><span class="caret"></span>';j+=l[0]=='p'?1:3;setTimeout(ch,sp)}
+   else{html+='<span class="'+l[0]+'">'+esc(txt)+'</span>\n';n++;setTimeout(nx,l[0]=='p'?260:90)}})()}
+ nx()}
+if(rm||!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in')});full();return}
+var io=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}})},{threshold:.12});
+els.forEach(function(e){io.observe(e)});
+var t=document.getElementById('term'),started=false,io2=new IntersectionObserver(function(en){if(en[0].isIntersecting&&!started){started=true;type();io2.disconnect()}},{threshold:.3});io2.observe(t);
+setTimeout(function(){if(!started)full()},0&&1);
+})();
+</script>
+</body>
+</html>

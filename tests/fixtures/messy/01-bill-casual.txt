@@ -1,0 +1,6 @@
+From: vendor@supplyco.example
+Subject: Bill for November
+
+Hi! Hope you are well. Here is our bill for November.
+Please remit 210.75 USD no later than 18 December 2026.
+Our reference for this one is SC-5530. Thanks!

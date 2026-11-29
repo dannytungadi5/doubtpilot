@@ -1,0 +1,9 @@
+From: billing@pine.example
+Subject: Invoice PN-3
+Message-ID: <07-messy-currency@doubtpilot.demo>
+Content-Type: text/plain
+
+Invoice number: PN-3
+Total: EUR 57.00
+Amount due: USD 57.00
+Due date: 2027-02-09

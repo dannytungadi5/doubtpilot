@@ -1,0 +1,6 @@
+From: alerts@bank.example
+Subject: Card alert: card ending 4421
+Message-ID: <12-card-micro@doubtpilot.demo>
+Content-Type: text/plain
+
+Card ending 4421 charged USD 1.00 at Zx Verify Ltd on 2026-11-22 at 03:02

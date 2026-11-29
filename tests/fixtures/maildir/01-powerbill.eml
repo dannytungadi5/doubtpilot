@@ -1,0 +1,9 @@
+From: billing@citypower.example
+Subject: Invoice CP-1042 - electricity
+Message-ID: <01-powerbill@doubtpilot.demo>
+Content-Type: text/plain
+
+Invoice number: CP-1042
+Amount due: USD 84.20
+Due date: 2026-12-15
+Thank you.

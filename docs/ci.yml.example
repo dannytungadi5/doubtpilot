@@ -1,0 +1,33 @@
+# To enable CI, copy this file to .github/workflows/ci.yml (the push token used for the first upload could not create workflow files).
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: PDF tool (optional feature)
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils
+      - name: Tests (no keys, no network)
+        run: PYTHONPATH=src python -m unittest discover -s tests -v
+      - name: Fresh run
+        run: |
+          pip install -e .
+          python -m doubtpilot seed
+          python -m doubtpilot run --mock
+          python -m doubtpilot replay
+      - name: Resilience demo
+        run: ./demo_resilience.sh
+      - name: LLM demo from recorded traces
+        run: ./demo_llm.sh
+      - name: Story and IMAP demos
+        run: |
+          ./demo_story.sh
+          ./demo_seatbelt.sh
+          ./demo_imap.sh

@@ -1,0 +1,5 @@
+From: accounts@greenleaf.example
+Subject: Payment request
+
+Dear customer, the total due this month is $1,240.00, payable by Dec 3, 2026.
+Please quote ref INV/0042 when paying. Kind regards, Greenleaf Accounts

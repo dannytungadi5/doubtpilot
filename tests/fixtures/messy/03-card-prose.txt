@@ -1,0 +1,4 @@
+From: alerts@bank.example
+Subject: Heads up about your card ending 9911
+
+EUR 45.00 was spent at Rooftop Bar on 2026-11-24, around 02:15 in the morning, with the card ending 9911. If this was not you, call us.

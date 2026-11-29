@@ -1,0 +1,18 @@
+From: vendor@supplyco.example
+Subject: Invoice SC-5530 with attachment
+Message-ID: <08-malformed-attachment@doubtpilot.demo>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="==demo=="
+
+--==demo==
+Content-Type: text/plain
+
+Invoice number: SC-5530
+Amount due: USD 210.75
+Due date: 2026-12-18
+--==demo==
+Content-Type: application/octet-stream
+Content-Disposition: attachment; filename="invoice.pdf.exe"
+
+DATA
+--==demo==--

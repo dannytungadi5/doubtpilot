@@ -1,0 +1,11 @@
+From: claims@insurer.example
+Subject: Claim CLM-1004
+Message-ID: <23-claim-dupbill@doubtpilot.demo>
+Content-Type: text/plain
+
+Claim ID: CLM-1004
+Provider: PRV-101
+Patient: PAT-501
+Procedure: 99213
+Billed amount: USD 125.00
+Service date: 2026-11-10
