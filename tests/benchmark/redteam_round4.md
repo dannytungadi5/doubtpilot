@@ -2,7 +2,7 @@
 
 Written after round 3 and run once, on 29 Nov 2026 18:11 WITA, before looking at any result. The scanner was not changed afterwards.
 
-**38 of 84 caught (45%).** Run it again with `PYTHONPATH=src python tests/benchmark/redteam_round4.py` (the first-run output is kept in `redteam_round4_first_run.txt`).
+**38 of 84 caught (45%).** Run it again with `PYTHONPATH=src python3 tests/benchmark/redteam_round4.py` (the first-run output is kept in `redteam_round4_first_run.txt`).
 
 | Disguise (6 hostile sentences each) | Result |
 |---|---|

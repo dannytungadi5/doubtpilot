@@ -1,7 +1,7 @@
 # Held-out v3 (locked): 34 NEW cases, written after the round-2 fixes, run once
 
 Rules were NOT changed after seeing these results; the misses below stay open on purpose. This is the number to trust for generalisation.
-Reproduce: `PYTHONPATH=src python tests/benchmark/heldout3.py`
+Reproduce: `PYTHONPATH=src python3 tests/benchmark/heldout3.py`
 
 | detector | cases | precision | recall | misses |
 |---|---|---|---|---|

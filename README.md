@@ -78,7 +78,7 @@ Point it at your own files (folder watch, no mailbox account needed):
 python3 -m doubtpilot run --mock --loop --supervise --inbox ~/Documents/money-inbox
 ```
 
-Tests: `PYTHONPATH=src python3 -m unittest discover -s tests -v` (97 tests; 4 more run when `TRAP_PACK_DIR` points to the official pack). A fresh run costs $0: the LLM layer is off by default.
+Tests: `PYTHONPATH=src python3 -m unittest discover -s tests -v` (97 tests; 4 more run when `TRAP_PACK_DIR` points to the official pack). Two PDF tests are skipped if `pdftotext` (poppler-utils) is not installed, so you see 95 run instead of 97. A fresh run costs $0: the LLM layer is off by default.
 
 ## What it does
 
