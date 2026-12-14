@@ -1,5 +1,5 @@
 """A tiny fake IMAP server for tests and the on-camera demo. It records every command and refuses anything that writes."""
-import socketserver, threading
+import socketserver, threading, time
 
 class FakeImap(socketserver.StreamRequestHandler):
     """A tiny IMAP server that records every command it receives and refuses anything that writes."""
@@ -15,6 +15,8 @@ class FakeImap(socketserver.StreamRequestHandler):
             if cmd == "UID":
                 cmd = "UID " + rest.split(" ")[1].upper()
             S.seen.append(cmd + ("|" + rest if cmd == "UID FETCH" else ""))
+            if S.stall_on and cmd == S.stall_on:
+                time.sleep(S.stall_seconds)      # a slow or silent server, for the cancellation tests
             w = self.wfile.write
             if cmd == "CAPABILITY":
                 w(b"* CAPABILITY IMAP4rev1\r\n" + f"{tag} OK done\r\n".encode())
@@ -36,10 +38,11 @@ class FakeImap(socketserver.StreamRequestHandler):
             else:
                 S.refused.append(cmd); w(f"{tag} NO not allowed here\r\n".encode())
 
-def serve(msgs, password="s3cret"):
+def serve(msgs, password="s3cret", stall_on=None, stall_seconds=0):
     srv = socketserver.ThreadingTCPServer(("127.0.0.1", 0), FakeImap)
     srv.daemon_threads = True
     srv.msgs, srv.password, srv.seen, srv.refused = msgs, password, [], []
+    srv.stall_on, srv.stall_seconds = stall_on, stall_seconds
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return srv
 

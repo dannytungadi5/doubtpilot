@@ -11,7 +11,7 @@ Rules, enforced here and tested:
   cleaned (no links, no markdown, short), and are labelled as AI-written. They never change a decision.
 - Every call is metered by the budget guard and logged. Any failure falls back to rules.
 """
-import json, re
+import inspect, json, re
 from datetime import date
 from . import trapscan
 from .llm import LLMError, trace_key
@@ -90,9 +90,19 @@ def clean_explanation(s):
         return None
     return s
 
+def _accepts_cancel(provider):
+    """A provider may take the cancellation token; one that does not (an injected fake, an older provider) still works."""
+    try:
+        params = inspect.signature(provider.complete).parameters
+    except (TypeError, ValueError):
+        return True
+    return "cancel" in params or any(p.kind is p.VAR_KEYWORD for p in params.values())
+
 class Advisor:
-    def __init__(self, cfg, provider, bud, aud, mon):
+    def __init__(self, cfg, provider, bud, aud, mon, cancel=None):
         self.cfg, self.provider, self.bud, self.aud, self.mon = cfg, provider, bud, aud, mon
+        self.cancel = cancel          # kill switch + deadline, passed into the blocking request
+        self._takes_cancel = _accepts_cancel(provider)
         self.calls, self.disabled = 0, False
 
     def _ask(self, task, prompt, subject):
@@ -106,7 +116,8 @@ class Advisor:
         self.calls += 1
         self.bud.llm_calls = self.calls
         try:
-            text, cost = self.provider.complete(task, prompt)
+            text, cost = (self.provider.complete(task, prompt, cancel=self.cancel) if self._takes_cancel
+                          else self.provider.complete(task, prompt))
         except LLMError as e:
             self.aud.log("llm_call", task=task, subject=subject, key=trace_key(task, prompt)[:12], outcome=f"fallback: {e}")
             self.mon.step("llm_fallback", f"{subject}: {e}")

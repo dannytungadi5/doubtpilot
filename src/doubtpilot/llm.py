@@ -8,6 +8,9 @@ http    calls a real OpenAI-compatible endpoint. Needs LLM_BASE_URL, LLM_API_KEY
 
 A provider only turns text into text. It has no tools. What the agent does with the text is decided
 in advisor.py, which treats it as untrusted data.
+
+`complete(task, prompt, cancel=None)` may take the run's cancellation token; a provider that ignores it
+is still fine, and a provider that honours it (llm_http does) lets the kill switch abandon a slow request.
 """
 import hashlib, json
 from pathlib import Path
@@ -28,7 +31,7 @@ class ReplayProvider:
                     rec = json.loads(line)
                     self.answers[rec["key"]] = rec["response"]
 
-    def complete(self, task, prompt):
+    def complete(self, task, prompt, cancel=None):
         key = trace_key(task, prompt)
         if key not in self.answers:
             raise LLMError(f"no recorded trace for this input ({key[:12]})")
@@ -41,8 +44,8 @@ class RecordingProvider:
         self.name = f"record({inner.name})"
         self.path.parent.mkdir(parents=True, exist_ok=True)
 
-    def complete(self, task, prompt):
-        text, cost = self.inner.complete(task, prompt)
+    def complete(self, task, prompt, cancel=None):
+        text, cost = self.inner.complete(task, prompt, cancel=cancel)
         with self.path.open("a") as f:
             f.write(json.dumps({"key": trace_key(task, prompt), "task": task, "response": text,
                                 "source": self.inner.name}) + "\n")

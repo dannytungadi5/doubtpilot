@@ -147,9 +147,9 @@ def read_dir(folder, settle=0.0):
     return out
 
 
-def read(cfg, settle=0.0):
+def read(cfg, settle=0.0, cancel=None):
     """The one place the agent asks for new documents: a folder (default) or a read-only IMAP mailbox."""
     if cfg.mailbox_source == "imap":
         from .imap_source import read_imap   # imported only when asked for
-        return read_imap(cfg)
+        return read_imap(cfg, cancel=cancel)
     return read_dir(cfg.mock_maildir, settle=settle)

@@ -105,12 +105,13 @@ def quarantine(msg, err, led, mon, aud):
 
 def run(cfg, once=True, run_dir="traces/latest") -> dict:
     mon, aud = monitor.Monitor(run_dir), audit.AuditLog(f"{run_dir}/audit.jsonl")
+    cancel = killswitch.Cancel(run_dir)      # the kill switch, in a form blocking calls can watch
     led, appr, hb = ledger.Ledger(), approvals.Approvals(run_dir), recovery.Heartbeat(run_dir)
     bud = budget_mod.Budget(cfg.max_messages, cfg.max_errors, cfg.max_cost, cfg.max_llm_calls)
     adv = None
     if cfg.llm_provider != "off" or cfg.llm_override is not None:
         try:
-            adv = advisor_mod.Advisor(cfg, cfg.llm_override or llm.make_provider(cfg), bud, aud, mon)
+            adv = advisor_mod.Advisor(cfg, cfg.llm_override or llm.make_provider(cfg), bud, aud, mon, cancel=cancel)
         except llm.LLMError as e:
             aud.log("llm_disabled", reason=str(e)); mon.step("llm_disabled", f"{e}; running with rules only")
     faults = recovery.Faults(cfg.fault_inject, run_dir)
@@ -164,7 +165,9 @@ def run(cfg, once=True, run_dir="traces/latest") -> dict:
             hb.beat("RUNNING")
             apply_decisions(appr, led, mon, aud, cfg)
             try:
-                messages = sources.read(cfg, settle=0.0 if once else cfg.settle)
+                messages = sources.read(cfg, settle=0.0 if once else cfg.settle, cancel=cancel)
+            except killswitch.Stopped:
+                raise
             except Exception as e:  # noqa: BLE001 - a flaky mailbox must not kill the agent
                 aud.log("source_error", error=trapscan.redact(str(e))[:160])
                 mon.step("source_error", f"could not read the mailbox: {trapscan.redact(str(e))[:100]}; will try again")
