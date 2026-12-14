@@ -26,6 +26,17 @@ class Fake:
         return self.answer, 0.0
 
 
+class Broken:
+    """A provider that cannot answer: quota exhausted, key refused, connection down."""
+    name = "broken"
+    def __init__(self):
+        self.prompts = []
+    def complete(self, task, prompt):
+        from doubtpilot.llm import LLMError
+        self.prompts.append((task, prompt))
+        raise LLMError("request failed: HTTPError")
+
+
 class Base(unittest.TestCase):
     def setUp(self):
         self.old = os.getcwd()
@@ -52,6 +63,18 @@ class Base(unittest.TestCase):
         self.cfg.llm_override = fake
         agent.run(self.cfg)
         return fake
+
+    def run_with_broken(self):
+        broken = Broken()
+        self.cfg.llm_override = broken
+        agent.run(self.cfg)
+        return broken
+
+    def checks_for(self, msg):
+        for e in self.entries("policy"):
+            if e["data"]["message"] == msg:
+                return e["data"]["checks"]
+        return []
 
     def entries(self, name):
         return [json.loads(l) for l in open("traces/latest/audit.jsonl") if json.loads(l)["event"] == name]
@@ -95,6 +118,51 @@ class TestSecondOpinion(Base):
         self.write("01.txt", CLEAN.replace("Amount due: USD 100.00\n", ""))   # a required field is missing
         self.run_with("NO")
         self.assertEqual(self.action("01.txt"), "flag")
+
+
+class TestAFailedCallIsNotAClearance(Base):
+    """A call that never happened must not look like the model saying no."""
+
+    def test_a_failed_call_is_recorded_as_a_failed_check(self):
+        self.write("01.txt", CLEAN)
+        self.run_with_broken()
+        names = [c["check"] for c in self.checks_for("01.txt")]
+        self.assertIn("second_opinion_unavailable", names)
+        check = [c for c in self.checks_for("01.txt") if c["check"] == "second_opinion_unavailable"][0]
+        self.assertEqual(check["verdict"], "fail")
+        self.assertIn("decided by the rules alone", check["reason"])
+        self.assertNotIn("second_opinion", [c["check"] for c in self.checks_for("01.txt") if c["verdict"] == "fail"
+                                            and c["check"] == "second_opinion"])
+
+    def test_the_digest_says_the_second_opinion_did_not_run(self):
+        self.write("01.txt", CLEAN)
+        self.run_with_broken()
+        digest = open("traces/latest/digest.md").read()
+        self.assertIn("Second opinion did not run (1)", digest)
+        self.assertIn("01.txt", digest)
+        self.assertIn("decided by the rules alone", digest)
+
+    def test_the_card_shows_it_too(self):
+        """A document the rules would file, held anyway because the payee account changed: the card carries the failure."""
+        self.write("01.txt", CLEAN)
+        self.write("02.txt", CLEAN.replace("A-1", "A-2").replace("111122223333", "999988887777"))
+        self.run_with_broken()
+        card = open("traces/latest/cards/02.txt.md").read()
+        self.assertIn("payee_changed", card)
+        self.assertIn("second_opinion_unavailable", card)
+        self.assertIn("could not be obtained", card)
+
+    def test_a_failed_call_does_not_change_a_clean_decision(self):
+        """The rules stay the decision: the document is not held just because the provider was down, but it is visible."""
+        self.write("01.txt", CLEAN)
+        self.run_with_broken()
+        self.assertEqual(self.action("01.txt"), "file")
+
+    def test_the_provider_was_actually_asked(self):
+        self.write("01.txt", CLEAN)
+        broken = self.run_with_broken()
+        self.assertTrue([p for p in broken.prompts if p[0] == "second_opinion"],
+                        "the failure must come from a call that was attempted")
 
 
 if __name__ == "__main__":

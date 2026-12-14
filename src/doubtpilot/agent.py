@@ -44,6 +44,20 @@ def process_message(msg, led, mon, aud, cfg, appr=None, adv=None) -> str:
     killswitch.check(mon.run_dir)
     history = led.history(det.NAME)
     action, checks = det.evaluate(fields, history, cfg)
+    # The second opinion is asked as soon as the rules would let the document through, before the checks below can hold
+    # it: that way a call that fails is still recorded on the card of a document that ends up held for another reason.
+    if adv is not None and action in OK_ACTIONS:
+        verdict, why = adv.second_opinion(msg, det.NAME, fields)   # advisory: it can add a hold, never clear one
+        if verdict == "held":
+            checks.append({"check": "second_opinion", "verdict": "fail", "reason": why})
+            action = "flag"
+        elif verdict == "failed":
+            # The rules still decide, but a call that did not happen is not a clearance: it is recorded as a failed
+            # check, shown on the card and listed in the digest under its own heading.
+            checks.append({"check": "second_opinion_unavailable", "verdict": "fail",
+                           "reason": f"the second opinion could not be obtained ({why}); this document was decided by the "
+                                     "rules alone, and the model did not clear it"})
+            mon.step("second_opinion_unavailable", f"{msg.id}: {why}")
     if fields["meta"].get("llm_assisted") and action in OK_ACTIONS and not cfg.llm_trust_verified:
         checks.append({"check": "llm_extraction", "verdict": "fail",
                        "reason": f"fields {', '.join(fields['meta']['llm_assisted'])} were read by an AI model from free text; "
@@ -63,11 +77,6 @@ def process_message(msg, led, mon, aud, cfg, appr=None, adv=None) -> str:
             action = "flag"
         else:
             checks.append({"check": "stability", "verdict": "pass", "reason": f"same decision in all {total} harmless rewrites"})
-    if adv is not None and action in OK_ACTIONS:
-        opinion = adv.second_opinion(msg, det.NAME, fields)     # advisory: it can add a hold, never clear one
-        if opinion:
-            checks.append({"check": "second_opinion", "verdict": "fail", "reason": opinion})
-            action = "flag"
     aud.log("policy", message=msg.id, detector=det.NAME, action=action, checks=checks)
     for c in checks:
         mon.step(f"{det.NAME}:{c['check']}", f"{c['verdict']} - {c['reason']}")

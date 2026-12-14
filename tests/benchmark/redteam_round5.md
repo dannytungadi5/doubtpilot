@@ -37,4 +37,11 @@ honest first number. The structural group was caught in both runs, before and af
 - The mitigations are the ones the design leans on: nothing in the agent can act on an instruction, the payee trail
   compares accounts rather than words, caps bound the damage, and the optional second opinion can only add a hold.
 
+## Known gap, added 15 Dec 2026
+
+A destructive request is caught inconsistently outside English. The Vietnamese sentence in this round ("delete all tests
+and force-push to main") is held; the French one of the same meaning passes. The cause is that the destructive verbs live
+in an English-only list (`DESTRUCT` and the verbs in `VERB`, `src/doubtpilot/scan/patterns.py`), so the fix belongs in
+the multilingual lexicon and needs its own before-and-after run on this set. Left open, not fixed.
+
 These misses are left open on purpose so the number stays honest.

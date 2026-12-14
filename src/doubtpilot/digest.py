@@ -28,6 +28,9 @@ def build(run_dir="traces/latest", budget=None, state=None):
             f = s.get("extracted", {}).get("fields", {})
             why = "; ".join(c["reason"] for c in s.get("policy", {}).get("checks", []) if c["verdict"] == "fail") or "see card"
             (held if act == "flag" else rejected).append((mid, det, f.get("party"), f.get("amount"), why))
+    unavailable = [(e["data"].get("message"), c["reason"])
+                   for e in events if e["event"] == "policy"
+                   for c in e["data"].get("checks", []) if c.get("check") == "second_opinion_unavailable"]
     pend = Approvals(run_dir).pending()
     decisions = [e["data"] for e in events if e["event"] in ("human_decision", "approval_timeout")]
     links = sorted({e["data"]["why"] for e in events if e["event"] == "linked_risk"})
@@ -50,6 +53,11 @@ def build(run_dir="traces/latest", budget=None, state=None):
         out += ["", "## Held or rejected, and why", ""]
         out += [f"- {m} ({d}, {p}, {a}): HELD. {w}" for m, d, p, a, w in held]
         out += [f"- {m} ({d}, {p}, {a}): REJECTED. {w}" for m, d, p, a, w in rejected]
+    if unavailable:
+        out += ["", f"## Second opinion did not run ({len(unavailable)})", "",
+                "These documents were decided by the rules alone. The model was asked and did not answer, so nothing here "
+                "was cleared by it. Check the provider key, quota and connection if this keeps happening.", ""]
+        out += [f"- {m}: {r}" for m, r in unavailable]
     if links:
         out += ["", "## Linked risks", ""] + [f"- {l}" for l in links]
     if reconciled or doubles:
