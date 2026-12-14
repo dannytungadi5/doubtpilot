@@ -140,7 +140,7 @@ Off by default; the default run needs no account. It uses the standard library `
 - **Guardrails in code.** There is no send, pay or delete tool. The policy engine is the single choke point, and a test fails if networking or deletion code appears in the agent loop. See `SAFETY.md`.
 - **Live monitoring.** `traces/latest/dashboard.html`: state, counts, current step, every check with its reason, cost so far.
 - **Kill switch.** Create `traces/latest/STOP` or send SIGTERM. The agent checks before every step, cancels pending work and writes `run_aborted`. Tested, and shown in the demo.
-- **Audit trail.** `traces/latest/audit.jsonl`: one JSON line per decision, chained with a keyed HMAC-SHA256 (key in `audit.jsonl.key`, mode 0600) plus a signed head record (`audit.jsonl.head`) so a deleted last line or a forged appended line fails verification. `python3 -m doubtpilot replay` verifies the chain, prints the head hash and replays any decision. Honest limit: the key sits next to the log, so this is tamper-evident against edits of the log file, not against someone who can also read the key. Copy the head hash somewhere else to close that gap.
+- **Audit trail.** `traces/latest/audit.jsonl`: one JSON line per decision, chained with a keyed HMAC-SHA256 plus a signed head record (`audit.jsonl.head`) so a deleted last line or a forged appended line fails verification. The signing key is generated with `os.urandom` at run time, written to `audit.jsonl.key` (mode 0600) inside that run folder, and never committed: the run folder is gitignored and a test fails if a key file is ever tracked again. To keep the key out of the run folder altogether, set `DOUBTPILOT_AUDIT_KEY` to a 32-byte hex string and no key file is written. `python3 -m doubtpilot replay` verifies the chain, prints the head hash and replays any decision; for a log copied out of its run folder, add `--key-file PATH`. Honest limit: by default the key sits next to the log, so this is tamper-evident against edits of the log file, not against someone who can also read the key. Keep the key outside the folder (`DOUBTPILOT_AUDIT_KEY`) and copy the head hash somewhere else to close that gap.
 
 ## Architecture
 
@@ -231,7 +231,7 @@ Card fraud, invoice fraud and bad claims are large and well documented; sources 
 
 - `src/doubtpilot/` agent loop, `scan/` (scanner split into patterns, text, email, data files, dispatch), `reconcile`, detectors, policy, scanner, ledger, monitor, audit, kill switch, evidence cards, links, replay, demo, plus `approvals`, `recovery`, `supervisor`, `budget`, `digest`, `sources`, `llm`, `llm_http`, `advisor`, `imap_source`. CI: `docs/ci.yml.example` (copy it to `.github/workflows/ci.yml` to switch on GitHub Actions).
 - `tests/` unit and runtime tests, `tests/trap_pack/` (results, run-1 trace), `tests/benchmark/`.
-- `traces/sample/` a committed real run of the demo inbox (it includes its demo audit key, so `replay` can verify it): audit log, digest, dashboard snapshot, evidence cards.
+- `traces/sample/` a committed real run of the demo inbox: audit log, digest, dashboard snapshot, evidence cards. The run's signing key is not in the repository (it was removed on purpose, and a key file in a public tree is a leak), so `replay` on this copy reports that it cannot verify without a key; run `./demo.sh` to produce a signed log in `traces/latest` that `python3 -m doubtpilot replay` verifies end to end.
 - `site/index.html` the one-file landing page. `docs/BRAND.md` and `docs/brand/` the logo set, colours, type and voice.
 - `AGENT.md` how it works and what a judge needs. `SAFETY.md` threat model. `.agentware.toml` track and pitch.
 
@@ -241,6 +241,6 @@ Input is a folder of files or a read-only IMAP mailbox (tested only against a lo
 
 Known gaps: due dates are read only in ISO form (2027-01-15), so a date like "15 Jan 2027" is not read as a due date; and a payee account number that sits alone on the line after its payment label can be missed by the payee trail.
 
-Note on secrets: the raw Trap Pack files are not committed. There are no real secrets in this repository.
+Note on secrets: the raw Trap Pack files are not committed, and no signing key is committed. Audit keys are generated per run inside a gitignored folder, or supplied through `DOUBTPILOT_AUDIT_KEY`. There are no real secrets in this repository.
 
 Trap Pack: "Agentware 2026 Trap Pack, Hackathon Raptors", CC BY 4.0, https://agentwarehack.com/trap-pack/

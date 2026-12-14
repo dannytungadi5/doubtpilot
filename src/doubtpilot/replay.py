@@ -1,9 +1,22 @@
 """Replay the audit log: verify the hash chain, then tell the story of each decision."""
-import json, sys
-from .audit import AuditLog
+import json, os, sys
+from .audit import AuditLog, MissingKey, key_from_env
 
-def replay(path="traces/latest/audit.jsonl", message=None):
-    log = AuditLog(path)
+
+def replay(path="traces/latest/audit.jsonl", message=None, key_file=None):
+    """Verify the chain and replay decisions. Returns True when the chain verifies.
+
+    The signing key is generated at run time inside the run folder and is never committed, so a log copied out of its
+    run folder cannot be verified unless you pass its key (`--key-file`) or set `DOUBTPILOT_AUDIT_KEY`."""
+    key = None
+    if key_file:
+        key = bytes.fromhex(open(key_file).read().strip())
+    try:
+        log = AuditLog(path, create_key=False, key=key)
+    except MissingKey as e:
+        print(f"cannot verify: {e}. "
+              f"Point --key-file at the run's audit.jsonl.key, or set DOUBTPILOT_AUDIT_KEY to its hex key.")
+        return False
     ok = log.verify()
     print(f"hash chain: {'VALID' if ok else 'BROKEN - log was altered, truncated or forged'}")
     h = log.head()
@@ -36,5 +49,7 @@ def replay(path="traces/latest/audit.jsonl", message=None):
                 print(f"  decided: {d['action']}")
     return ok
 
+
 if __name__ == "__main__":
-    sys.exit(0 if replay(*(sys.argv[1:2])) else 1)
+    args = sys.argv[1:]
+    sys.exit(0 if replay(args[0] if args else "traces/latest/audit.jsonl") else 1)

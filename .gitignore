@@ -7,3 +7,7 @@ __pycache__/
 *.pyc
 STOP
 *.egg-info/
+
+# audit signing keys are generated at run time inside a gitignored run folder, never committed
+*.jsonl.key
+traces/**/*.key

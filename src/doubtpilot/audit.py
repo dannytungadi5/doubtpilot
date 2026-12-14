@@ -4,24 +4,60 @@ Each line carries the previous line's hash, and the hash is a keyed HMAC-SHA256,
 forged line cannot be appended, by someone who has the log but not the key. A small head file (`<log>.head`) records how
 many lines there should be and the last hash, so deleting the last lines is caught too.
 
-Honest limit: the key sits next to the log (`<log>.key`, mode 0600). Someone who can rewrite the whole run folder, key
-and head included, can rebuild a consistent log. To close that gap, copy the head hash (shown by `replay` and in the
-digest) somewhere the agent cannot write, and compare it later."""
-import hashlib, hmac, json, os, time
+Where the key comes from: it is generated at run time with `os.urandom` the first time a run directory is used, written
+to `<log>.key` with mode 0600 inside that run folder, and never committed to the repository (the run folder is
+gitignored and `tests/test_repo_hygiene.py` fails if a key file is ever tracked again). To keep the key out of the run
+folder entirely, set `DOUBTPILOT_AUDIT_KEY` to a 64-character hex string (from a secret manager or an environment
+variable); the log then signs and verifies with that key and writes no key file.
+
+Honest limit: by default the key sits next to the log, so this is tamper-evident against edits of the log file, not
+against someone who can also read the key. To close that gap, keep the key outside the run folder (`DOUBTPILOT_AUDIT_KEY`)
+and copy the head hash (shown by `replay` and in the digest) somewhere the agent cannot write."""
+import hashlib, hmac, json, os, stat, time
 from pathlib import Path
+
+KEY_ENV = "DOUBTPILOT_AUDIT_KEY"
+MIN_KEY_BYTES = 16
+
+
+class MissingKey(Exception):
+    """The log cannot be verified because its signing key is not here and was never committed."""
+
+
+def key_from_env():
+    """The key from `DOUBTPILOT_AUDIT_KEY`, or None. Never logged, never written to disk."""
+    raw = os.environ.get(KEY_ENV, "").strip()
+    if not raw:
+        return None
+    try:
+        key = bytes.fromhex(raw)
+    except ValueError:
+        raise ValueError(f"{KEY_ENV} must be hex characters") from None
+    if len(key) < MIN_KEY_BYTES:
+        raise ValueError(f"{KEY_ENV} must be at least {MIN_KEY_BYTES} bytes (32 hex characters)")
+    return key
 
 
 class AuditLog:
-    def __init__(self, path):
+    def __init__(self, path, create_key=True, key=None):
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.key_path = Path(str(self.path) + ".key")
         self.head_path = Path(str(self.path) + ".head")
-        if not self.key_path.exists():
+        if key is not None:
+            self.key = key                     # supplied by a caller (replay --key-file, tests)
+        elif key_from_env() is not None:
+            self.key = key_from_env()          # supplied by the environment; no key file is written
+        elif self.key_path.exists():
+            self._tighten(self.key_path)
+            self.key = bytes.fromhex(self.key_path.read_text().strip())
+        elif create_key:
             fd = os.open(self.key_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
             with os.fdopen(fd, "w") as f:
                 f.write(os.urandom(32).hex())
-        self.key = bytes.fromhex(self.key_path.read_text().strip())
+            self.key = bytes.fromhex(self.key_path.read_text().strip())
+        else:
+            raise MissingKey(f"no signing key for {self.path}: it is generated at run time and never committed")
         self.prev = "GENESIS"
         self.count = 0
         if self.path.exists():
@@ -29,6 +65,15 @@ class AuditLog:
             if lines:
                 self.prev = json.loads(lines[-1])["hash"]
                 self.count = len(lines)
+
+    @staticmethod
+    def _tighten(path):
+        """A key file left readable by other users is a leak; fix the mode instead of failing the run."""
+        try:
+            if stat.S_IMODE(path.stat().st_mode) & 0o077:
+                os.chmod(path, 0o600)
+        except OSError:
+            pass
 
     def _mac(self, payload: str) -> str:
         return hmac.new(self.key, payload.encode(), hashlib.sha256).hexdigest()
@@ -47,6 +92,8 @@ class AuditLog:
         entry["hash"] = self._entry_hash(entry)
         with self.path.open("a") as f:
             f.write(json.dumps(entry) + "\n")
+            f.flush()
+            os.fsync(f.fileno())
         self.prev = entry["hash"]
         self.count += 1
         self._write_head()

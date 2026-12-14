@@ -11,6 +11,8 @@ def main():
     d2 = sub.add_parser("demo-resilience", help="unattended demo: crash, retry, quarantine, budget pause, approval")
     rpl = sub.add_parser("replay", help="verify and replay the audit log")
     rpl.add_argument("--message")
+    rpl.add_argument("--log", default=RUN_DIR + "/audit.jsonl", help="audit log to verify (default: traces/latest/audit.jsonl)")
+    rpl.add_argument("--key-file", help="the run's audit key, if the log was copied out of its run folder")
     sub.add_parser("trappack", help="run the official Trap Pack through the scanner")
     sub.add_parser("approvals", help="list items waiting for a human")
     for name, h in (("approve", "approve a held item (records it as approved; moves no money)"),
@@ -38,7 +40,7 @@ def main():
         rmain()
     elif args.cmd == "replay":
         from .replay import replay
-        sys.exit(0 if replay(message=args.message) else 1)
+        sys.exit(0 if replay(args.log, message=args.message, key_file=args.key_file) else 1)
     elif args.cmd == "trappack":
         from .trapcmd import run as trun
         for e, r in trun():
