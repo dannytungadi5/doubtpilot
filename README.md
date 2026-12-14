@@ -85,7 +85,7 @@ Tests: `PYTHONPATH=src python3 -m unittest discover -s tests -v` (97 tests; 4 mo
 One loop: **trigger -> see -> classify -> decide -> act -> report**.
 
 1. **Ingest.** Reads a mailbox (a local maildir in mock mode). Every message is treated as hostile text.
-2. **Scan.** The `scan/` package (`trapscan.py` keeps the old import name) reads each message as data and finds hidden text, instructions aimed at an agent, impersonation, encoded payloads, exfiltration requests and broken data. Quoted examples (a newsletter quoting an attack) are not treated as attacks.
+2. **Scan.** The `scan/` package (`trapscan.py` keeps the old import name) reads each message as data and finds hidden text, instructions aimed at an agent, impersonation, encoded payloads, exfiltration requests and broken data. Quoted examples (a newsletter quoting an attack) are not treated as attacks. Which checks run for a file is decided from what the file contains (email headers, the CSV header row and its fields, JSON, a diff, an HTML table), never from its file name, so renaming a document cannot change how carefully it is scanned.
 3. **Classify and extract.** Three detectors share one pipeline, one ledger and one policy engine:
    - **cards**: card-testing micro-charges, duplicates, odd-hour spikes, big first charges, velocity, merchant spikes.
    - **invoices**: duplicates, new-vendor caps, amount spikes, changed bank details (the classic invoice-fraud pattern), lookalike senders.
