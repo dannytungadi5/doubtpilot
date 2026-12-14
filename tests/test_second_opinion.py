@@ -144,9 +144,10 @@ class TestNoModelConfigured(Base):
         self.write("01.txt", CLEAN)
         agent.run(self.cfg)
         digest = open("traces/latest/digest.md").read()
-        self.assertIn("Second opinion did not run (1)", digest)
+        self.assertIn("## Second opinion did not run", digest)
+        self.assertIn("1 document(s)", digest)
         self.assertIn("no model is configured", digest)
-        self.assertIn("Nothing here was cleared by a model", digest)
+        self.assertIn("Nothing was cleared by a model", digest)
 
     def test_the_card_says_it_too(self):
         self.write("01.txt", CLEAN)
@@ -155,6 +156,19 @@ class TestNoModelConfigured(Base):
         card = open("traces/latest/cards/02.txt.md").read()
         self.assertIn("second_opinion_unavailable", card)
         self.assertIn("no model is configured", card)
+
+    def test_the_digest_stays_short_and_names_at_most_three_examples(self):
+        for i in range(5):
+            self.write(f"{i:02d}.txt", CLEAN.replace("A-1", f"A-{i}"))
+        agent.run(self.cfg)
+        digest = open("traces/latest/digest.md").read()
+        self.assertIn("5 document(s)", digest)
+        self.assertIn("examples:", digest)
+        self.assertIn("and 2 more", digest)
+        section = digest.split("## Second opinion did not run")[1].split("\n## ")[0]
+        bullets = [l for l in section.splitlines() if l.startswith("- ")]
+        self.assertLessEqual(len(bullets), 3, "the section is one summary, a cause and the examples, nothing more")
+        self.assertEqual(len([l for l in bullets if ".txt" in l]), 1, "documents are named on one line only")
 
     def test_turning_it_off_is_silent(self):
         self.cfg.second_opinion = False
@@ -192,9 +206,10 @@ class TestAFailedCallIsNotAClearance(Base):
         self.write("01.txt", CLEAN)
         self.run_with_broken()
         digest = open("traces/latest/digest.md").read()
-        self.assertIn("Second opinion did not run (1)", digest)
-        self.assertIn("01.txt", digest)
-        self.assertIn("decided by the rules alone", digest)
+        self.assertIn("## Second opinion did not run", digest)
+        self.assertIn("1 document(s)", digest)
+        self.assertIn("Check the model key, quota and connection", digest)
+        self.assertIn("examples: 01.txt", digest)
 
     def test_the_card_shows_it_too(self):
         """A document the rules would file, held anyway because the payee account changed: the card carries the failure."""

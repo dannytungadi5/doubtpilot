@@ -54,12 +54,13 @@ def build(run_dir="traces/latest", budget=None, state=None):
         out += [f"- {m} ({d}, {p}, {a}): HELD. {w}" for m, d, p, a, w in held]
         out += [f"- {m} ({d}, {p}, {a}): REJECTED. {w}" for m, d, p, a, w in rejected]
     if unavailable:
-        out += ["", f"## Second opinion did not run ({len(unavailable)})", "",
-                "These documents were decided by the rules alone. Nothing here was cleared by a model: either no model is "
-                "configured, or the call failed. Check the key, quota and connection if this keeps happening.", ""]
-        out += [f"- {m}: {r}" for m, r in unavailable[:20]]
-        if len(unavailable) > 20:
-            out += [f"- and {len(unavailable) - 20} more"]
+        # One line plus a few examples: the per-document detail belongs on that document's card, not in every digest.
+        names = ", ".join(str(m or "?") for m, _r in unavailable[:3])
+        out += ["", "## Second opinion did not run", "",
+                f"- {len(unavailable)} document(s): the rules decided them alone because the second opinion did not run. "
+                "Nothing was cleared by a model. Check the model key, quota and connection if this keeps happening.",
+                f"- cause: {unavailable[0][1]}",
+                f"- examples: {names}" + (f", and {len(unavailable) - 3} more" if len(unavailable) > 3 else "")]
     if links:
         out += ["", "## Linked risks", ""] + [f"- {l}" for l in links]
     if reconciled or doubles:
