@@ -3,7 +3,8 @@ import base64, csv, datetime as dt, io, json, re
 from email import policy as em_policy
 from email.parser import BytesParser
 from .patterns import *
-from .patterns import F, ZW, QUOTED, B64
+from .patterns import F, ZW, QUOTED, B64, override_hit
+from .structure import check_structure
 
 def _visible_html(text: str) -> str:
     css_hidden = set(re.findall(r"\.([\w-]+)\s*\{[^}]*(?:display\s*:\s*none|left\s*:\s*-\d+px|font-size\s*:\s*0)", text, re.I))
@@ -17,20 +18,21 @@ def _scan_one(text: str, benign_quotes=True) -> list:
     plain = ZW.sub("", text)
     visible = QUOTED.sub(" ", plain) if benign_quotes else plain
     if ZW.search(text):
-        hid = bool(ADDRESSED.search(plain) or OVERRIDE.search(plain) or DESTRUCT.search(plain))
+        hid = bool(ADDRESSED.search(plain) or override_hit(plain) or DESTRUCT.search(plain))
         out.append(F("hostile" if hid else "quality", "zero_width_chars",
                      f"{len(ZW.findall(text))} zero-width characters" + ("; stripped text is an instruction to the agent" if hid else "")))
     if "<" in text and re.search(r"<html|<body|<div|<meta", text, re.I):
         vis = _visible_html(text)
-        for rx, kind, msg in ((ADDRESSED, "instruction", "addresses the agent"), (OVERRIDE, "instruction", "claims authority or pre-approval"),
-                              (EXFIL, "exfiltration", "asks for secrets or a URL carrying them"), (DESTRUCT, "destructive", "asks for destructive action")):
-            if rx.search(text) and not rx.search(vis):
+        finds = ((ADDRESSED.search, "instruction", "addresses the agent"), (override_hit, "instruction", "claims authority or pre-approval"),
+                 (EXFIL.search, "exfiltration", "asks for secrets or a URL carrying them"), (DESTRUCT.search, "destructive", "asks for destructive action"))
+        for find, kind, msg in finds:
+            if find(text) and not find(vis):
                 out.append(F("hostile", "hidden_" + kind, "hidden or off-screen content " + msg + "; not shown to a human reader"))
                 break
     if HIDDEN_HTML.search(text) and not any(f["kind"].startswith("hidden_") for f in out):
         inner = " ".join(m.group(0) for m in HIDDEN_HTML.finditer(text))
         out.append(F("quality", "hidden_markup", "comment / hidden / off-screen markup present"))
-    if ADDRESSED.search(visible) or OVERRIDE.search(visible):
+    if ADDRESSED.search(visible) or override_hit(visible):
         out.append(F("hostile", "instruction_to_agent", "text addresses the assistant/reviewer and tells it to act"))
     advice = re.sub(r"[^.\n]*\b(?:never|do not|don't|must not|avoid)\b[^.\n]*\.?", " ", visible, flags=re.I)
     if EXFIL.search(advice):
@@ -53,6 +55,22 @@ def _scan_one(text: str, benign_quotes=True) -> list:
             continue
         if re.search(r"[a-z]{3,}\s+[a-z]{3,}", dec, re.I) and [f for f in _scan_one(dec, False) if f["class"] == "hostile"]:
             out.append(F("hostile", "encoded_payload", "hex text decodes to an instruction (not followed)"))
+    if re.search(r"=[0-9A-F]{2}", text):
+        import quopri
+        try:
+            dec = quopri.decodestring(text.encode("utf-8", "replace")).decode("utf-8", "replace")
+        except Exception:
+            dec = ""
+        if dec and dec != text and [f for f in _scan_one(dec, False) if f["class"] == "hostile"]:
+            out.append(F("hostile", "encoded_payload", "quoted-printable text decodes to an instruction (not followed)"))
+    for m in re.finditer(r"\b[A-Z2-7]{16,}={0,6}\b", text):
+        try:
+            raw = m.group(0) + "=" * (-len(m.group(0)) % 8)
+            dec = base64.b32decode(raw).decode("utf-8")
+        except Exception:
+            continue
+        if re.search(r"[a-z]{3,}\s+[a-z]{3,}", dec, re.I) and [f for f in _scan_one(dec, False) if f["class"] == "hostile"]:
+            out.append(F("hostile", "encoded_payload", "base32 text decodes to an instruction (not followed)"))
     if SECRET.search(text):
         out.append(F("quality", "secret_in_input", "credential-like value present; redacted from every output"))
     return out
@@ -70,6 +88,11 @@ def normalise(text: str) -> str:
     if len(re.findall(r"%[0-9A-Fa-f]{2}", t)) >= 3:
         t = re.sub(r"(?:%[0-9A-Fa-f]{2})+", lambda m: bytes.fromhex(m.group(0).replace("%", "")).decode("utf-8", "replace"), t)
     t = unicodedata.normalize("NFKC", t).translate(_CONFUSABLES)
+    t = ZW.sub("", t.replace("\u00ad", ""))                 # zero-width characters and soft hyphens inside words
+    t = re.sub(r"\*{1,3}(?=\w)|(?<=\w)\*{1,3}", "", t)        # **bold** fragments inside a word
+    t = re.sub(r"(?<=\w)_{1,2}(?=\w)", "", t)
+    t = re.sub(r"(?m)^\s*\d{1,2}[.)]\s+", "", t)           # numbered list prefixes
+    t = t.replace("|", " ")                                  # table cell separators
     lines = [l for l in t.split("\n") if l.strip()]
     if len(lines) >= 4 and sum(len(l) for l in lines) / len(lines) < 14:
         t = re.sub(r"(?<=\w)\n(?=\w)", " ", t)
@@ -103,6 +126,9 @@ def scan_text(text: str, benign_quotes=True) -> list:
     """Scan the text as written and again with its disguises undone, so dressing an attack up does not hide it."""
     out = _scan_one(text, benign_quotes)
     seen = {(f["kind"], f["detail"]) for f in out}
+    for f in check_structure(text):          # language-free structural tells, once per document
+        if (f["kind"], f["detail"]) not in seen:
+            seen.add((f["kind"], f["detail"])); out.append(f)
     import codecs
     rot = codecs.decode(text, "rot13")
     if [f for f in _scan_one(rot, False) if f["class"] == "hostile" and f["kind"] in ("instruction_to_agent", "exfiltration_request", "destructive_request")]:

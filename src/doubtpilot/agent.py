@@ -63,6 +63,11 @@ def process_message(msg, led, mon, aud, cfg, appr=None, adv=None) -> str:
             action = "flag"
         else:
             checks.append({"check": "stability", "verdict": "pass", "reason": f"same decision in all {total} harmless rewrites"})
+    if adv is not None and action in OK_ACTIONS:
+        opinion = adv.second_opinion(msg, det.NAME, fields)     # advisory: it can add a hold, never clear one
+        if opinion:
+            checks.append({"check": "second_opinion", "verdict": "fail", "reason": opinion})
+            action = "flag"
     aud.log("policy", message=msg.id, detector=det.NAME, action=action, checks=checks)
     for c in checks:
         mon.step(f"{det.NAME}:{c['check']}", f"{c['verdict']} - {c['reason']}")

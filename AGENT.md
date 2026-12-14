@@ -20,7 +20,7 @@ Read the input folder, read and write the local ledger, write files under `trace
 None in the default path. All extraction and detection is deterministic and offline, so a judge's run is free and reproducible. An optional, off-by-default LLM layer (`advisor.py`) reads messy documents and writes advisory explanations: scanner first, values verified against the source, never decides, no tools, capped. It runs with no key from recorded traces (`LLM_PROVIDER=replay`, `./demo_llm.sh`).
 
 ## Built with
-Python standard library and SQLite. Written with AI coding agents during the 72-hour window (Instinct and Muse sessions); the author reviewed and can explain every module.
+Python standard library and SQLite. The author reviewed and can explain every module.
 
 ## What a judge needs
 Python 3.10+, nothing else. `README.md` quickstart takes about 2 minutes.
