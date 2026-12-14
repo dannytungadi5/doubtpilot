@@ -55,8 +55,8 @@ def process_message(msg, led, mon, aud, cfg, appr=None, adv=None) -> str:
             # The rules still decide, but a call that did not happen is not a clearance: it is recorded as a failed
             # check, shown on the card and listed in the digest under its own heading.
             checks.append({"check": "second_opinion_unavailable", "verdict": "fail",
-                           "reason": f"the second opinion could not be obtained ({why}); this document was decided by the "
-                                     "rules alone, and the model did not clear it"})
+                           "reason": f"the second opinion did not run: {why}. This document was decided by the rules "
+                                     "alone, and no model cleared it"})
             mon.step("second_opinion_unavailable", f"{msg.id}: {why}")
     if fields["meta"].get("llm_assisted") and action in OK_ACTIONS and not cfg.llm_trust_verified:
         checks.append({"check": "llm_extraction", "verdict": "fail",
@@ -185,12 +185,26 @@ def run(cfg, once=True, run_dir="traces/latest") -> dict:
     cancel = killswitch.Cancel(run_dir)      # the kill switch, in a form blocking calls can watch
     led, appr, hb = ledger.Ledger(), approvals.Approvals(run_dir), recovery.Heartbeat(run_dir)
     bud = budget_mod.Budget(cfg.max_messages, cfg.max_errors, cfg.max_cost, cfg.max_llm_calls)
-    adv = None
-    if cfg.llm_provider != "off" or cfg.llm_override is not None:
-        try:
-            adv = advisor_mod.Advisor(cfg, cfg.llm_override or llm.make_provider(cfg), bud, aud, mon, cancel=cancel)
-        except llm.LLMError as e:
-            aud.log("llm_disabled", reason=str(e)); mon.step("llm_disabled", f"{e}; running with rules only")
+    adv, provider, opinion, opinion_error = None, None, None, ""
+    try:
+        if cfg.llm_override is not None:
+            provider = cfg.llm_override
+        elif cfg.llm_provider != "off":
+            provider = llm.make_provider(cfg)
+    except llm.LLMError as e:
+        aud.log("llm_disabled", reason=str(e)); mon.step("llm_disabled", f"{e}; extraction and explanations are off")
+    if getattr(cfg, "second_opinion", True):
+        opinion = provider
+        if opinion is None:
+            try:
+                opinion = llm.http_provider(cfg)      # a key is enough: the opinion does not need the full LLM layer
+            except llm.LLMError as e:
+                opinion_error = f"no model is configured ({e})"
+                aud.log("second_opinion_unavailable", reason=opinion_error)
+                mon.step("second_opinion_unavailable", opinion_error)
+    if provider is not None or cfg.llm_provider != "off" or opinion is not None or opinion_error:
+        adv = advisor_mod.Advisor(cfg, provider, bud, aud, mon, cancel=cancel, opinion=opinion,
+                                  opinion_error=opinion_error)
     faults = recovery.Faults(cfg.fault_inject, run_dir)
     if cfg.seatbelt:
         results = selftest.run()

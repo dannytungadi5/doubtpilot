@@ -38,6 +38,7 @@ class Config:
     max_llm_calls: int = 50
     stability: bool = True
     seatbelt: bool = True
+    second_opinion: bool = True   # one model yes/no per document; on by default, needs a configured model to run
     llm_override: object = None   # tests and tooling can inject a provider object
 
     @classmethod
@@ -80,4 +81,5 @@ class Config:
         c.max_llm_calls = int(os.environ.get("MAX_LLM_CALLS", c.max_llm_calls))
         c.seatbelt = os.environ.get("SEATBELT", "on").lower() != "off"
         c.stability = os.environ.get("STABILITY", "on").lower() != "off"
+        c.second_opinion = os.environ.get("SECOND_OPINION", "on").lower() != "off"
         return c

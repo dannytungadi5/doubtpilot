@@ -55,9 +55,11 @@ def build(run_dir="traces/latest", budget=None, state=None):
         out += [f"- {m} ({d}, {p}, {a}): REJECTED. {w}" for m, d, p, a, w in rejected]
     if unavailable:
         out += ["", f"## Second opinion did not run ({len(unavailable)})", "",
-                "These documents were decided by the rules alone. The model was asked and did not answer, so nothing here "
-                "was cleared by it. Check the provider key, quota and connection if this keeps happening.", ""]
-        out += [f"- {m}: {r}" for m, r in unavailable]
+                "These documents were decided by the rules alone. Nothing here was cleared by a model: either no model is "
+                "configured, or the call failed. Check the key, quota and connection if this keeps happening.", ""]
+        out += [f"- {m}: {r}" for m, r in unavailable[:20]]
+        if len(unavailable) > 20:
+            out += [f"- and {len(unavailable) - 20} more"]
     if links:
         out += ["", "## Linked risks", ""] + [f"- {l}" for l in links]
     if reconciled or doubles:

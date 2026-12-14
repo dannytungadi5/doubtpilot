@@ -51,6 +51,14 @@ class RecordingProvider:
                                 "source": self.inner.name}) + "\n")
         return text, cost
 
+def http_provider(cfg):
+    """The OpenAI-compatible client from the configured base URL, key and model. Raises LLMError when a piece is missing."""
+    if not (cfg.llm_base_url and cfg.llm_api_key and cfg.llm_model):
+        raise LLMError("needs LLM_BASE_URL, LLM_API_KEY and LLM_MODEL")
+    from .llm_http import HTTPProvider  # the only module that opens a network connection
+    return HTTPProvider(cfg.llm_base_url, cfg.llm_api_key, cfg.llm_model, cfg.llm_timeout,
+                        cfg.llm_price_in, cfg.llm_price_out)
+
 def make_provider(cfg):
     name = (cfg.llm_provider or "off").lower()
     if name == "off":

@@ -120,6 +120,60 @@ class TestSecondOpinion(Base):
         self.assertEqual(self.action("01.txt"), "flag")
 
 
+class TestNoModelConfigured(Base):
+    """The opinion is on by default. With no model configured it must say so, not quietly pass."""
+
+    def setUp(self):
+        super().setUp()
+        self.cfg.llm_provider = "off"
+        self.cfg.llm_override = None
+        self.cfg.llm_api_key = ""
+        self.cfg.llm_base_url = ""
+        self.cfg.llm_model = ""
+
+    def test_no_key_is_reported_as_a_check_that_did_not_run(self):
+        self.write("01.txt", CLEAN)
+        agent.run(self.cfg)
+        check = [c for c in self.checks_for("01.txt") if c["check"] == "second_opinion_unavailable"]
+        self.assertTrue(check, "the run must record that the second opinion did not run")
+        self.assertEqual(check[0]["verdict"], "fail")
+        self.assertIn("no model is configured", check[0]["reason"])
+        self.assertIn("decided by the rules alone", check[0]["reason"])
+
+    def test_the_digest_says_no_model_is_configured(self):
+        self.write("01.txt", CLEAN)
+        agent.run(self.cfg)
+        digest = open("traces/latest/digest.md").read()
+        self.assertIn("Second opinion did not run (1)", digest)
+        self.assertIn("no model is configured", digest)
+        self.assertIn("Nothing here was cleared by a model", digest)
+
+    def test_the_card_says_it_too(self):
+        self.write("01.txt", CLEAN)
+        self.write("02.txt", CLEAN.replace("A-1", "A-2").replace("111122223333", "999988887777"))
+        agent.run(self.cfg)
+        card = open("traces/latest/cards/02.txt.md").read()
+        self.assertIn("second_opinion_unavailable", card)
+        self.assertIn("no model is configured", card)
+
+    def test_turning_it_off_is_silent(self):
+        self.cfg.second_opinion = False
+        self.write("01.txt", CLEAN)
+        agent.run(self.cfg)
+        names = [c["check"] for c in self.checks_for("01.txt")]
+        self.assertNotIn("second_opinion_unavailable", names)
+        self.assertNotIn("Second opinion did not run", open("traces/latest/digest.md").read())
+
+    def test_a_configured_key_is_enough_to_run_it(self):
+        """With only a base URL, model and key set, the opinion runs even though the rest of the model layer stays off."""
+        self.write("01.txt", CLEAN)
+        self.cfg.llm_api_key, self.cfg.llm_base_url, self.cfg.llm_model = "k", "https://example.invalid/v1", "m"
+        self.cfg.llm_override = Fake("NO")          # stands in for the client that would be built from the key
+        agent.run(self.cfg)
+        names = [c["check"] for c in self.checks_for("01.txt")]
+        self.assertNotIn("second_opinion_unavailable", names)
+
+
 class TestAFailedCallIsNotAClearance(Base):
     """A call that never happened must not look like the model saying no."""
 
@@ -150,7 +204,7 @@ class TestAFailedCallIsNotAClearance(Base):
         card = open("traces/latest/cards/02.txt.md").read()
         self.assertIn("payee_changed", card)
         self.assertIn("second_opinion_unavailable", card)
-        self.assertIn("could not be obtained", card)
+        self.assertIn("did not run", card)
 
     def test_a_failed_call_does_not_change_a_clean_decision(self):
         """The rules stay the decision: the document is not held just because the provider was down, but it is visible."""

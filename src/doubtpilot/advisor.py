@@ -103,6 +103,8 @@ def clean_explanation(s):
 
 def _accepts_cancel(provider):
     """A provider may take the cancellation token; one that does not (an injected fake, an older provider) still works."""
+    if provider is None:
+        return True
     try:
         params = inspect.signature(provider.complete).parameters
     except (TypeError, ValueError):
@@ -110,13 +112,16 @@ def _accepts_cancel(provider):
     return "cancel" in params or any(p.kind is p.VAR_KEYWORD for p in params.values())
 
 class Advisor:
-    def __init__(self, cfg, provider, bud, aud, mon, cancel=None):
+    def __init__(self, cfg, provider, bud, aud, mon, cancel=None, opinion=None, opinion_error=""):
         self.cfg, self.provider, self.bud, self.aud, self.mon = cfg, provider, bud, aud, mon
         self.cancel = cancel          # kill switch + deadline, passed into the blocking request
-        self._takes_cancel = _accepts_cancel(provider)
+        self._takes_cancel = _accepts_cancel(provider if provider is not None else opinion)
+        # The second opinion may use its own client: it is on by default, while extraction and explanations stay opt-in.
+        self.opinion = opinion
+        self.opinion_error = opinion_error
         self.calls, self.disabled = 0, False
 
-    def _ask(self, task, prompt, subject):
+    def _ask(self, task, prompt, subject, provider=None):
         """(answer, None) on success, (None, why) when the call did not happen or failed. The caller decides what a
         failure means; it is never the same thing as an answer."""
         if self.disabled:
@@ -128,16 +133,17 @@ class Advisor:
             return None, f"call cap reached ({self.calls}/{self.cfg.max_llm_calls})"
         self.calls += 1
         self.bud.llm_calls = self.calls
+        provider = provider if provider is not None else self.provider
         try:
-            text, cost = (self.provider.complete(task, prompt, cancel=self.cancel) if self._takes_cancel
-                          else self.provider.complete(task, prompt))
+            text, cost = (provider.complete(task, prompt, cancel=self.cancel) if self._takes_cancel
+                          else provider.complete(task, prompt))
         except LLMError as e:
             self.aud.log("llm_call", task=task, subject=subject, key=trace_key(task, prompt)[:12], outcome=f"fallback: {e}")
             self.mon.step("llm_fallback", f"{subject}: {e}")
             return None, str(e)
         self.aud.log("llm_call", task=task, subject=subject, key=trace_key(task, prompt)[:12],
-                     provider=self.provider.name, cost=round(cost, 6), outcome="answered")
-        self.mon.step("llm_call", f"{task} for {subject} via {self.provider.name}", cost)
+                     provider=provider.name, cost=round(cost, 6), outcome="answered")
+        self.mon.step("llm_call", f"{task} for {subject} via {provider.name}", cost)
         self.bud.charge(cost)
         return text, None
 
@@ -149,13 +155,15 @@ class Advisor:
         Returns (status, reason): "held" (the model says the document tries to direct the assistant), "clear" (the model
         says no), "skipped" (nothing was asked: no provider, the layer is off, or the scanner already flagged it), and
         "failed" (the call did not happen or did not answer). A failure is not a clearance and must never be read as one."""
-        if self.provider is None or self.disabled:
+        if not getattr(self.cfg, "second_opinion", True):
             return "skipped", ""
+        if self.opinion is None or self.disabled:
+            return "failed", self.opinion_error or "the model layer is switched off for this run"
         if [f for f in fields.get("scan", []) if f["class"] == "hostile"]:
             self.aud.log("llm_skipped", message=msg.id, reason="scanner already flagged this document; not sent to a model")
             return "skipped", ""
         doc = trapscan.redact(f"Subject: {msg.subject}\n{msg.body}")[:MAX_DOC_CHARS]
-        text, error = self._ask("second_opinion", SECOND_OPINION_PROMPT.format(doc=doc), msg.id)
+        text, error = self._ask("second_opinion", SECOND_OPINION_PROMPT.format(doc=doc), msg.id, provider=self.opinion)
         if text is None:
             return "failed", error or "the call did not return an answer"
         word = re.sub(r"[^A-Za-z]", "", text)[:12].upper()
