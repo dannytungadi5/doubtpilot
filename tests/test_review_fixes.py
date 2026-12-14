@@ -1,4 +1,4 @@
-"""Regression tests for the findings of an outside review (Muse, 29 Nov 2026). Each test fails on the code as it was before."""
+"""Regression tests for the findings of an outside review on 29 Nov 2026. Each test fails on the code as it was before."""
 import base64, hashlib, json, os, shutil, tempfile, unittest
 from pathlib import Path
 from doubtpilot import agent, audit, ledger, numbers, payee, selftest, stability
