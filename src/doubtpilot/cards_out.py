@@ -1,5 +1,6 @@
 """Evidence cards: one short file per flagged or rejected document, so a human decides in seconds."""
 from pathlib import Path
+from . import atomic
 from .trapscan import redact
 
 def write(run_dir, msg, kind, fields, checks, history, action, explanation=None):
@@ -19,4 +20,12 @@ def write(run_dir, msg, kind, fields, checks, history, action, explanation=None)
     lines += ["", "## Suggested human step", "",
               {"flag": "Review the source message yourself. DoubtPilot did nothing beyond recording it.",
                "reject": "Nothing to do. The document was a duplicate or blocked; it was not filed."}[action], ""]
-    (d / f"{msg.id}.md").write_text("\n".join(lines))
+    atomic.write_text(d / f"{msg.id}.md", "\n".join(lines))
+
+def write_quarantine(run_dir, msg, reason):
+    """The card for a document that could not be processed at all."""
+    d = Path(run_dir) / "cards"
+    atomic.write_text(d / f"{msg.id}.md",
+                      f"# QUARANTINED: {msg.id}\n\n- Error after retries: {reason}\n- The document was not filed. "
+                      "Nothing else was affected; the run continued.\n\n## Suggested human step\n\n"
+                      "Open the source file and check it by hand.\n")

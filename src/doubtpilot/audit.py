@@ -38,6 +38,21 @@ def key_from_env():
     return key
 
 
+def read_entries(path):
+    """Every entry in a log, oldest first. A line that cannot be parsed is skipped, not guessed at."""
+    out = []
+    p = Path(path)
+    if not p.exists():
+        return out
+    for line in p.read_text().splitlines():
+        if not line.strip():
+            continue
+        try:
+            out.append(json.loads(line))
+        except ValueError:
+            continue
+    return out
+
 class AuditLog:
     def __init__(self, path, create_key=True, key=None):
         self.path = Path(path)

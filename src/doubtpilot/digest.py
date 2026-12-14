@@ -2,6 +2,7 @@
 can be regenerated at any time with `doubtpilot digest`."""
 import json, time
 from pathlib import Path
+from . import atomic
 from .approvals import Approvals
 
 def build(run_dir="traces/latest", budget=None, state=None):
@@ -63,5 +64,5 @@ def build(run_dir="traces/latest", budget=None, state=None):
 
 def write(run_dir="traces/latest", budget=None, state=None):
     text = build(run_dir, budget, state)
-    Path(run_dir, "digest.md").write_text(text)
+    atomic.write_text(Path(run_dir, "digest.md"), text)      # a reader never sees a half-written digest
     return text

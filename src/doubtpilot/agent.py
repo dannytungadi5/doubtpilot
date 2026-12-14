@@ -1,4 +1,9 @@
-"""The unattended loop: trigger -> see -> classify -> decide -> act -> report."""
+"""The unattended loop: trigger -> see -> classify -> decide -> act -> report.
+
+The action step is transactional in the way a set of files can be: one fsync'd audit line (`decided`) is the commit
+point, and everything that follows - the ledger row, the approval item, the closing `action` line - is derived from it
+and is idempotent. A crash at any boundary is finished by `recover()` on the next start instead of being lost or
+counted twice."""
 import json, re, time
 from pathlib import Path
 from . import advisor as advisor_mod, approvals, reconcile, audit, budget as budget_mod, cards_out, digest, killswitch, ledger, links, monitor, payee, selftest, stability, llm, recovery, sources, trapscan
@@ -12,6 +17,14 @@ def safe_id(s):
 def process_message(msg, led, mon, aud, cfg, appr=None, adv=None) -> str:
     killswitch.check(mon.run_dir)
     det = classify(msg)
+    txn = f"{det.NAME}:{msg.id}"
+    if led.has_txn(txn):
+        # Already recorded by an earlier pass whose crash happened before the message was marked seen. Repeating the
+        # write would double the history a detector compares against, so the decision is reused as it stands.
+        aud.log("duplicate_skipped", message=msg.id, detector=det.NAME, txn=txn,
+                reason="this document is already recorded; a restart must not count it twice")
+        mon.step("duplicate_skipped", f"{msg.id} was already recorded; nothing written again")
+        return "duplicate"
     mon.step("classify", f"{msg.id} -> {det.NAME} detector (from {msg.sender})")
     fields = det.extract(msg)
     fields["scan"] = trapscan.scan_money(msg.subject + "\n" + msg.body)
@@ -63,16 +76,63 @@ def process_message(msg, led, mon, aud, cfg, appr=None, adv=None) -> str:
         fields.pop("raw_body", None); fields.pop("attachments", None); fields.pop("scan", None)
         if fields["ref"] is None:
             fields["ref"] = f"unparsed:{msg.id}"
-        led.add(det.NAME, fields, status)
-        mon.step("ledger_write", f"{det.NAME} {fields['ref']} -> {status}")
+        approval = None
         if action == "flag" and appr is not None:
             why = "; ".join(trapscan.redact(c["reason"]) for c in checks if c["verdict"] == "fail") or "flagged"
-            appr.request(safe_id(msg.id), det.NAME, fields["ref"], why,
-                         f"{det.NAME} {fields.get('party')} {fields.get('amount')} (message {msg.id})")
+            approval = {"id": safe_id(msg.id), "kind": det.NAME, "ref": fields["ref"], "reason": why,
+                        "summary": f"{det.NAME} {fields.get('party')} {fields.get('amount')} (message {msg.id})"}
+        # The commit point: one line, fsynced and hash-chained. It deliberately does not carry the extracted fields:
+        # a bank account number belongs in the ledger, not in a trace, and accounts stay masked everywhere else.
+        record = {"txn": txn, "message": msg.id, "detector": det.NAME, "action": action, "status": status,
+                  "approval": approval}
+        aud.log("decided", **record)
+        apply_decision(record, led, mon, aud, appr, fields=fields)
     else:
-        mon.step("rejected", checks[-1]["reason"])
-    aud.log("action", message=msg.id, detector=det.NAME, action=action)
+        mon.step("rejected", checks[-1]["reason"] if checks else "rejected")
+        aud.log("action", message=msg.id, detector=det.NAME, action=action, txn=txn)
     return action
+
+def apply_decision(rec, led, mon, aud, appr=None, fields=None):
+    """Apply one recorded decision. Safe to run again: the ledger insert is keyed by the transaction id and the
+    approval item is only created when it does not exist yet.
+
+    `fields` is passed in the run that decided, because the commit record keeps the account number out of the audit
+    log. During recovery the fields are not available; if the ledger row is missing then, the decision is left for the
+    next pass, which reprocesses the untouched document instead of guessing at it."""
+    txn = rec["txn"]
+    if fields is not None:
+        if led.add(rec["detector"], fields, rec["status"], txn=txn):
+            mon.step("ledger_write", f"{rec['detector']} {fields['ref']} -> {rec['status']}")
+    elif not led.has_txn(txn):
+        aud.log("recovery_deferred", txn=txn, message=rec["message"],
+                reason="the ledger row was never written; the document is still in the inbox and will be processed again")
+        mon.step("recovery_deferred", f"{rec['message']}: will be processed again from the source document")
+        return False
+    ap = rec.get("approval")
+    if ap and appr is not None:
+        if appr.request(ap["id"], ap["kind"], ap["ref"], ap["reason"], ap["summary"]):
+            mon.step("queued_for_human", f"{ap['id']} is waiting for you")
+    aud.log("action", message=rec["message"], detector=rec["detector"], action=rec["action"], txn=txn)
+
+def recover(run_dir, led, mon, aud, appr=None):
+    """Finish decisions a crash left half-applied: recorded in the audit log, not yet in the ledger or the queue."""
+    decided, applied = {}, set()
+    for e in audit.read_entries(f"{run_dir}/audit.jsonl"):
+        d = e.get("data") or {}
+        if e.get("event") == "decided" and d.get("txn"):
+            decided[d["txn"]] = d
+        elif e.get("event") == "action" and d.get("txn"):
+            applied.add(d["txn"])
+    done = []
+    for txn, rec in decided.items():
+        if txn in applied:
+            continue
+        aud.log("recovered", txn=txn, message=rec["message"],
+                reason="the run stopped between recording this decision and applying it")
+        apply_decision(rec, led, mon, aud, appr)
+        mon.step("recovered", f"{txn}: finished a decision interrupted by a crash")
+        done.append(txn)
+    return done
 
 def report(led, mon, aud, counts, run_dir, bud=None, state=None, appr=None):
     s = led.summary()
@@ -83,24 +143,27 @@ def report(led, mon, aud, counts, run_dir, bud=None, state=None, appr=None):
     mon.render()
     return s, linked
 
-def apply_decisions(appr, led, mon, aud, cfg):
-    for item, verdict, note, source in appr.collect(cfg.approval_timeout):
+def apply_decisions(appr, led, mon, aud, cfg, decided_ids=None):
+    """Apply human answers: record the decision, change the ledger, and only then retire the item."""
+    seen = decided_ids if decided_ids is not None else set()
+    for item, verdict, note, source in appr.ready(cfg.approval_timeout):
         status = "approved" if verdict == "approve" else "rejected"
         led.set_status(item["kind"], item["ref"], status)
-        aud.log("human_decision" if source == "human" else "approval_timeout",
-                id=item["id"], verdict=verdict, source=source, note=trapscan.redact(note))
+        if item["id"] not in seen:
+            aud.log("human_decision" if source == "human" else "approval_timeout",
+                    id=item["id"], verdict=verdict, source=source, note=trapscan.redact(note))
+            seen.add(item["id"])
         mon.step("decision", f"{item['id']}: {verdict} ({source})")
+        appr.archive(item["id"])
 
 def quarantine(msg, err, led, mon, aud):
     reason = trapscan.redact(f"{type(err).__name__}: {err}")[:200]
     aud.log("quarantined", message=msg.id, error=reason)
     led.add("error", {"ref": f"error:{msg.id}", "party": trapscan.redact(msg.sender)[:80], "subject": msg.subject[:80],
-                      "amount": None, "currency": None, "doc_date": None, "meta": {"error": reason}}, "quarantined")
+                      "amount": None, "currency": None, "doc_date": None, "meta": {"error": reason}}, "quarantined",
+            txn=f"error:{msg.id}")
     d = Path(mon.run_dir) / "cards"; d.mkdir(parents=True, exist_ok=True)
-    (d / f"{safe_id(msg.id)}.md").write_text(
-        f"# QUARANTINED: {msg.id}\n\n- Error after retries: {reason}\n- The document was not filed. "
-        "Nothing else was affected; the run continued.\n\n## Suggested human step\n\n"
-        "Open the source file and check it by hand.\n")
+    cards_out.write_quarantine(mon.run_dir, msg, reason)
     mon.step("quarantined", f"{msg.id}: {reason}")
 
 def run(cfg, once=True, run_dir="traces/latest") -> dict:
@@ -131,16 +194,22 @@ def run(cfg, once=True, run_dir="traces/latest") -> dict:
             llm=cfg.llm_provider if adv and cfg.llm_override is None else ("injected" if adv else "off"),
             caps=bud.snapshot())
     mon.step("run_start", f"source={cfg.mailbox_source} extractor={cfg.extractor}")
-    counts, announced = {}, set()
+    counts, announced, decided_ids = {}, set(), set()
     try:   # what earlier runs already announced stays announced (no repeats after a restart)
-        for line in open(f"{run_dir}/audit.jsonl"):
-            e = json.loads(line); d = e["data"]
+        for e in audit.read_entries(f"{run_dir}/audit.jsonl"):
+            d = e.get("data") or {}
             if e["event"] == "linked_risk":
                 announced.add((d["a"], d["b"]))
             elif e["event"] in ("reconciled", "double_payment"):
                 announced.add((e["event"], d["invoice"], tuple(d["charges"])))
+            elif e["event"] in ("human_decision", "approval_timeout") and d.get("id"):
+                decided_ids.add(d["id"])
     except (OSError, ValueError, KeyError):
         pass
+    try:   # finish anything a crash left half-applied before reading new work
+        recover(run_dir, led, mon, aud, appr)
+    except killswitch.Stopped:
+        raise
 
     def handle(msg):
         def attempt(n):
@@ -163,7 +232,7 @@ def run(cfg, once=True, run_dir="traces/latest") -> dict:
         while True:
             killswitch.check(run_dir)
             hb.beat("RUNNING")
-            apply_decisions(appr, led, mon, aud, cfg)
+            apply_decisions(appr, led, mon, aud, cfg, decided_ids)
             try:
                 messages = sources.read(cfg, settle=0.0 if once else cfg.settle, cancel=cancel)
             except killswitch.Stopped:
